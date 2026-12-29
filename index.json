@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-29T17:44:25Z",
+  "generated": "2026-12-29T19:08:32Z",
   "items": [
     {
       "id": "schnusky-fx",
@@ -916,5 +916,9 @@
         }
       ]
     }
-  ]
+  ],
+  "installer": {
+    "version": "0.1.0",
+    "page": "https://github.com/hjmeneses/schnusky-installer/releases/tag/0.1.0"
+  }
 }
