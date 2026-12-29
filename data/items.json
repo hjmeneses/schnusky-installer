@@ -1,0 +1,298 @@
+{
+  "items": [
+    {
+      "id": "schnusky-fx",
+      "kind": "plugin",
+      "group": "effects",
+      "name": {
+        "es": "Schnusky FX",
+        "en": "Schnusky FX"
+      },
+      "about": {
+        "es": "Efectos en varias pasadas: bokeh, halación, tele de tubo, lluvia digital, títulos voladores y suelo mojado.",
+        "en": "Multi-pass effects: bokeh, halation, CRT television, digital rain, flying titles and wet floor."
+      },
+      "repo": "hjmeneses/schnusky-fx"
+    },
+    {
+      "id": "live-glass",
+      "kind": "plugin",
+      "group": "effects",
+      "name": {
+        "es": "Vidrio vivo",
+        "en": "Live Glass"
+      },
+      "about": {
+        "es": "Convierte cualquier fuente en vidrio que refracta la escena que tiene debajo.",
+        "en": "Turns any source into glass that refracts the scene underneath it."
+      },
+      "repo": "hjmeneses/live-glass"
+    },
+    {
+      "id": "jjanamorphic-lens",
+      "kind": "plugin",
+      "group": "effects",
+      "name": {
+        "es": "JJAnamorphic Lens",
+        "en": "JJAnamorphic Lens"
+      },
+      "about": {
+        "es": "Destellos de lente anamórfica: rayas azules, fantasmas y velo.",
+        "en": "Anamorphic lens flares: blue streaks, ghosts and veiling glare."
+      },
+      "repo": "hjmeneses/jjanamorphic-lens"
+    },
+    {
+      "id": "light-trace",
+      "kind": "plugin",
+      "group": "effects",
+      "name": {
+        "es": "Trazo de luz",
+        "en": "Light Trace"
+      },
+      "about": {
+        "es": "Una línea de luz recorre los contornos de una imagen o un texto.",
+        "en": "A line of light runs along the outlines of an image or text."
+      },
+      "repo": "hjmeneses/light-trace"
+    },
+    {
+      "id": "3d-effect-2",
+      "kind": "plugin",
+      "group": "effects",
+      "name": {
+        "es": "3D Effect 2",
+        "en": "3D Effect 2"
+      },
+      "about": {
+        "es": "Gira y mueve una fuente en 3D. Basado en el 3D Effect de Exeldro.",
+        "en": "Rotates and moves a source in 3D. Based on Exeldro's 3D Effect."
+      },
+      "repo": "hjmeneses/obs-3d-effect"
+    },
+    {
+      "id": "schnusky-loupe",
+      "kind": "plugin",
+      "group": "effects",
+      "name": {
+        "es": "Lupa",
+        "en": "Schnusky Loupe"
+      },
+      "about": {
+        "es": "Una lupa que sigue al mouse y amplía la captura alrededor del cursor.",
+        "en": "A loupe that follows the mouse and magnifies the capture around the cursor."
+      },
+      "repo": "hjmeneses/schnusky-loupe"
+    },
+    {
+      "id": "schnusky-depth-engine",
+      "kind": "plugin",
+      "group": "effects",
+      "name": {
+        "es": "Schnusky Depth Engine",
+        "en": "Schnusky Depth Engine"
+      },
+      "about": {
+        "es": "Calcula mapas de profundidad en vivo para los efectos que los usan.",
+        "en": "Computes live depth maps for the effects that use them."
+      },
+      "repo": "hjmeneses/schnusky-depth-engine"
+    },
+    {
+      "id": "markdown-fx",
+      "kind": "plugin",
+      "group": "sources",
+      "name": {
+        "es": "Markdown FX",
+        "en": "Markdown FX"
+      },
+      "about": {
+        "es": "Títulos animados escritos en Markdown, con un panel visual para editarlos.",
+        "en": "Animated titles written in Markdown, with a visual dock to edit them."
+      },
+      "repo": "hjmeneses/markdown-fx"
+    },
+    {
+      "id": "k2i-voicebox",
+      "kind": "plugin",
+      "group": "sources",
+      "name": {
+        "es": "Caja de voz K2I",
+        "en": "K2I Voice Box"
+      },
+      "about": {
+        "es": "La caja de voz de un auto parlante de los 80, movida por tu micrófono.",
+        "en": "An 80s talking-car voice box driven by your microphone."
+      },
+      "repo": "hjmeneses/k2i-voicebox"
+    },
+    {
+      "id": "psx-fire",
+      "kind": "plugin",
+      "group": "sources",
+      "name": {
+        "es": "PSX Fire",
+        "en": "PSX Fire"
+      },
+      "about": {
+        "es": "El fuego del DOOM de PlayStation, simulado en tiempo real.",
+        "en": "The fire from the PlayStation port of DOOM, simulated in real time."
+      },
+      "repo": "hjmeneses/psx-fire"
+    },
+    {
+      "id": "squircle",
+      "kind": "plugin",
+      "group": "sources",
+      "name": {
+        "es": "Squircle",
+        "en": "Squircle"
+      },
+      "about": {
+        "es": "Un rectángulo con esquinas de superelipse, suave a cualquier tamaño.",
+        "en": "A rectangle with superellipse corners, smooth at any size."
+      },
+      "repo": "hjmeneses/schnusky-squircle"
+    },
+    {
+      "id": "svg-vector",
+      "kind": "plugin",
+      "group": "sources",
+      "name": {
+        "es": "SVG vectorial",
+        "en": "SVG Vector"
+      },
+      "about": {
+        "es": "Dibuja archivos SVG al tamaño exacto en que se muestran.",
+        "en": "Draws SVG files at the exact size they are shown."
+      },
+      "repo": "hjmeneses/svg-vector"
+    },
+    {
+      "id": "schnusky-jxl",
+      "kind": "plugin",
+      "group": "sources",
+      "name": {
+        "es": "Imagen JPEG XL",
+        "en": "JPEG XL Image"
+      },
+      "about": {
+        "es": "Imágenes JPEG XL con HDR, gama amplia y transparencia.",
+        "en": "JPEG XL images with HDR, wide gamut and transparency."
+      },
+      "repo": "hjmeneses/schnusky-jxl"
+    },
+    {
+      "id": "schnusky-animated-image",
+      "kind": "plugin",
+      "group": "sources",
+      "name": {
+        "es": "Imagen animada",
+        "en": "Animated Image"
+      },
+      "about": {
+        "es": "Imágenes APNG y WebP animadas, con transparencia.",
+        "en": "Animated APNG and WebP images, with transparency."
+      },
+      "repo": "hjmeneses/schnusky-animated-image"
+    },
+    {
+      "id": "schnusky-natural-pitch",
+      "kind": "plugin",
+      "group": "voice",
+      "name": {
+        "es": "Natural Pitch",
+        "en": "Natural Pitch"
+      },
+      "about": {
+        "es": "Da profundidad a la voz sin que deje de sonar como la misma persona.",
+        "en": "Adds depth to the voice while keeping it the same person."
+      },
+      "repo": "hjmeneses/schnusky-natural-pitch"
+    },
+    {
+      "id": "schnusky-perfect-pitch",
+      "kind": "plugin",
+      "group": "voice",
+      "name": {
+        "es": "Perfect Pitch",
+        "en": "Perfect Pitch"
+      },
+      "about": {
+        "es": "Lleva el canto a las notas de una escala, con el sonido duro de los 90 o suave.",
+        "en": "Snaps singing to the notes of a scale, from the hard 90s sound to gentle."
+      },
+      "repo": "hjmeneses/schnusky-perfect-pitch"
+    },
+    {
+      "id": "shader-dock",
+      "kind": "plugin",
+      "group": "tools",
+      "name": {
+        "es": "Shader Dock",
+        "en": "Shader Dock"
+      },
+      "about": {
+        "es": "Un panel para encender, reproducir y ajustar tus efectos.",
+        "en": "A dock to turn on, play and adjust your effects."
+      },
+      "repo": "hjmeneses/shader-dock"
+    },
+    {
+      "id": "scene-explorer",
+      "kind": "plugin",
+      "group": "tools",
+      "name": {
+        "es": "Scene Explorer",
+        "en": "Scene Explorer"
+      },
+      "about": {
+        "es": "Todas las escenas y fuentes en un árbol, con buscador.",
+        "en": "Every scene and source as a tree, with search."
+      },
+      "repo": "hjmeneses/scene-explorer"
+    },
+    {
+      "id": "obs-soundboard",
+      "kind": "plugin",
+      "group": "tools",
+      "name": {
+        "es": "Soundboard",
+        "en": "Soundboard"
+      },
+      "about": {
+        "es": "Botonera de sonidos con volumen propio y disparadores. Basada en la de cg2121.",
+        "en": "Soundboard with per-sound volume and triggers. Based on cg2121's."
+      },
+      "repo": "hjmeneses/obs-soundboard"
+    },
+    {
+      "id": "device-switcher",
+      "kind": "plugin",
+      "group": "tools",
+      "name": {
+        "es": "Device Switcher",
+        "en": "Device Switcher"
+      },
+      "about": {
+        "es": "Cambia el dispositivo de tus fuentes de audio y video desde un panel. Basado en el de Exeldro.",
+        "en": "Switches the device of your audio and video sources from a dock. Based on Exeldro's."
+      },
+      "repo": "hjmeneses/obs-device-switcher"
+    },
+    {
+      "id": "schnusky-plugin-manager",
+      "kind": "plugin",
+      "group": "tools",
+      "name": {
+        "es": "Schnusky Plugin Manager",
+        "en": "Schnusky Plugin Manager"
+      },
+      "about": {
+        "es": "Dentro de OBS: mantiene al día los plugins de otros autores.",
+        "en": "Inside OBS: keeps plugins from other authors up to date."
+      },
+      "repo": "hjmeneses/schnusky-plugin-manager"
+    }
+  ]
+}
