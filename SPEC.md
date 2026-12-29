@@ -2,7 +2,7 @@
 
 Un `.exe` chico que instala, actualiza y quita **nuestros** plugins y shaders de OBS desde una sola ventana.
 
-Estado: 2026-12-29. Hitos 1, 2 y 3 programados y probados; falta publicar la 0.1.0.
+Estado: 2026-12-29. 0.1.0 publicada (hitos 1, 2 y 3).
 
 ## 1. Para qué
 
