@@ -30,7 +30,9 @@ use windows_sys::Win32::UI::Input::KeyboardAndMouse::GetActiveWindow;
 use windows_sys::Win32::UI::Shell::{
     SEE_MASK_NOASYNC, SEE_MASK_NOCLOSEPROCESS, SHELLEXECUTEINFOW, ShellExecuteExW, ShellExecuteW,
 };
-use windows_sys::Win32::UI::WindowsAndMessaging::{SW_HIDE, SW_SHOWNORMAL};
+use windows_sys::Win32::UI::WindowsAndMessaging::{
+    MB_ICONERROR, MessageBoxW, SW_HIDE, SW_SHOWNORMAL,
+};
 
 fn wide(s: impl AsRef<OsStr>) -> Vec<u16> {
     s.as_ref().encode_wide().chain([0]).collect()
@@ -229,6 +231,13 @@ pub fn deletable(path: &Path) -> bool {
         }
         CloseHandle(handle);
         true
+    }
+}
+
+pub fn message(text: &str) {
+    let (text, title) = (wide(text), wide("Schnusky Installer"));
+    unsafe {
+        MessageBoxW(null_mut(), text.as_ptr(), title.as_ptr(), MB_ICONERROR);
     }
 }
 

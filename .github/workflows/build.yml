@@ -64,6 +64,23 @@ jobs:
           test ! -e shaders/kr36
           test -z "$(ls -d obs/schnusky-installer-* 2>/dev/null)"
 
+      # Aquí no hay tarjeta gráfica: si la ventana abre en esta máquina, abre en cualquiera
+      - name: Abrir la ventana
+        shell: pwsh
+        run: |
+          $p = Start-Process target/release/schnusky-installer.exe '--obs obs --lang en' -PassThru
+          $null = $p.Handle
+          foreach ($i in 1..60) {
+            Start-Sleep 1; $p.Refresh()
+            if ($p.HasExited -or $p.MainWindowHandle -ne 0) { break }
+          }
+          Start-Sleep 5; $p.Refresh()
+          if ($p.HasExited) { throw "Se cerró sola, código $($p.ExitCode)" }
+          "Ventana: $($p.MainWindowTitle)"
+          $null = $p.CloseMainWindow()
+          if (-not $p.WaitForExit(15000)) { $p.Kill(); throw 'No cerró' }
+          if ($p.ExitCode -ne 0) { throw "Código $($p.ExitCode)" }
+
       - name: Preparar
         run: |
           mkdir dist; cp target/release/schnusky-installer.exe dist/

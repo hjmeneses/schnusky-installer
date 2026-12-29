@@ -2,7 +2,7 @@
 
 *[English below](#english)*
 
-Un `.exe` de 5 MB para instalar, actualizar y quitar los plugins y shaders Schnusky de OBS desde una sola ventana. Hecho en Rust, primero para Windows.
+Un `.exe` de 7 MB para instalar, actualizar y quitar los plugins y shaders Schnusky de OBS desde una sola ventana. Hecho en Rust, primero para Windows.
 
 ![La ventana, con dos plugins por actualizar](docs/ventana.png)
 
@@ -49,7 +49,7 @@ La lista de versiones la arma una Action cada 6 horas, con `tools/make-index.py`
 
 ## English
 
-A 5 MB `.exe` to install, update and remove the Schnusky plugins and shaders for OBS from a single window. Written in Rust, Windows first.
+A 7 MB `.exe` to install, update and remove the Schnusky plugins and shaders for OBS from a single window. Written in Rust, Windows first.
 
 ![The window in English](docs/window.png)
 

@@ -32,11 +32,16 @@ fn main() -> ExitCode {
         win::attach_console();
         return cli::run(&args);
     }
+    let l = args.lang();
     match gui::run(args) {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
-            win::attach_console();
-            eprintln!("{e}");
+            // Sin ventana propia, por lo menos una de Windows: que no muera en silencio
+            let text = l.t(
+                "No se pudo abrir la ventana.",
+                "The window could not be opened.",
+            );
+            win::message(&format!("{text}\n\n{e}"));
             ExitCode::FAILURE
         }
     }

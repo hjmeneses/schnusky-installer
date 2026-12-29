@@ -1,6 +1,7 @@
 //! La ventana.
 
 use std::collections::BTreeSet;
+use std::sync::Arc;
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 use std::time::{Duration, Instant};
 
@@ -9,6 +10,8 @@ use eframe::egui::{
     Frame, Layout, Margin, ProgressBar, RichText, ScrollArea, Stroke, Vec2,
 };
 
+use eframe::egui_wgpu::{WgpuConfiguration, WgpuSetup, WgpuSetupCreateNew};
+
 use crate::cli::{Args, engine_text};
 use crate::i18n::Lang;
 use crate::index::{self, Index, Item};
@@ -16,7 +19,7 @@ use crate::job::{self, Act, Step};
 use crate::obs::State;
 use crate::ops;
 use crate::packs::{ENGINE, ENGINE_PAGE};
-use crate::place::{Places, done_text};
+use crate::place::{Places, done_text, missing_obs};
 use crate::settings::Settings;
 use crate::win;
 
@@ -83,6 +86,8 @@ pub fn run(args: Args) -> Result<(), String> {
             )
             .with_inner_size([860.0, 720.0])
             .with_min_inner_size([620.0, 420.0]),
+        renderer: eframe::Renderer::Wgpu,
+        wgpu_options: graphics(),
         ..Default::default()
     };
     eframe::run_native(
@@ -94,6 +99,24 @@ pub fn run(args: Args) -> Result<(), String> {
         }),
     )
     .map_err(|e| e.to_string())
+}
+
+/// Direct3D 12 y no OpenGL: el OpenGL depende del controlador de cada tarjeta, y el de Intel cerraba el
+/// programa dentro de Windows Sandbox. Para Direct3D, Windows trae además su propio dibujante por software.
+fn graphics() -> WgpuConfiguration {
+    let mut setup = WgpuSetupCreateNew::without_display_handle();
+    setup.instance_descriptor.backends = wgpu::Backends::DX12;
+    setup.power_preference = wgpu::PowerPreference::LowPower;
+    // Sin esto aparta cientos de MB por adelantado, como si fuera un juego
+    let describe = setup.device_descriptor.clone();
+    setup.device_descriptor = Arc::new(move |adapter| wgpu::DeviceDescriptor {
+        memory_hints: wgpu::MemoryHints::MemoryUsage,
+        ..describe(adapter)
+    });
+    WgpuConfiguration {
+        wgpu_setup: WgpuSetup::CreateNew(setup),
+        ..Default::default()
+    }
 }
 
 fn style(ctx: &egui::Context) {
@@ -381,10 +404,7 @@ impl App {
             ui.label(bold("Schnusky Installer", 23.0));
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 let (text, color) = match (self.places.obs.version, &self.places.obs.dir) {
-                    (_, None) => (
-                        l.t("OBS no está instalado", "OBS is not installed").into(),
-                        RED,
-                    ),
+                    (_, None) => (missing_obs(l).into(), RED),
                     (None, _) => ("OBS".to_string(), DIM),
                     (Some(v), _) => (format!("OBS {}.{}.{}", v[0], v[1], v[2]), DIM),
                 };
@@ -575,7 +595,9 @@ impl App {
         ui.allocate_ui_with_layout(Vec2::new(150.0, 40.0), Layout::top_down(Align::Max), |ui| {
             ui.spacing_mut().item_spacing.y = 2.0;
             let new = &item.version;
-            let needs = self.places.needs(item, l);
+            // Si falta OBS ya se dice arriba, una sola vez
+            let obs = self.places.obs.dir.is_some();
+            let needs = self.places.needs(item, l).filter(|_| obs);
             let (top, bottom, color) = match state {
                 _ if needs.is_some() => (new.clone(), needs.unwrap_or_default(), RED),
                 State::Missing => (

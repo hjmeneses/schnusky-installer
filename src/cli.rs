@@ -10,7 +10,7 @@ use crate::job::{self, Act, Step};
 use crate::obs::{Obs, State};
 use crate::ops::{self, Fail};
 use crate::packs::Packs;
-use crate::place::{Places, done_text};
+use crate::place::{Places, done_text, missing_obs};
 use crate::settings::Settings;
 
 pub const HELP: &str = "\
@@ -213,11 +213,12 @@ pub fn engine_text(l: Lang) -> &'static str {
 }
 
 fn list(index: &Index, places: &Places, l: Lang) -> ExitCode {
-    let version = places
-        .obs
-        .version
-        .map_or("?".into(), |v| format!("{}.{}.{}", v[0], v[1], v[2]));
-    println!("OBS {version}  {}", places.obs.plugins.display());
+    let obs = match (places.obs.version, &places.obs.dir) {
+        (_, None) => missing_obs(l).to_string(),
+        (None, _) => "OBS ?".into(),
+        (Some(v), _) => format!("OBS {}.{}.{}", v[0], v[1], v[2]),
+    };
+    println!("{obs}  {}", places.obs.plugins.display());
     println!("Shaders  {}", places.packs.dir.display());
     for item in &index.items {
         let (mark, have) = match places.state(item) {

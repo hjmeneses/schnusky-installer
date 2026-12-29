@@ -28,12 +28,12 @@ impl Places {
             state,
             State::Missing | State::Unknown | State::Outdated(_) | State::Legacy | State::Double(_)
         ) && self.needs(item, Lang::En).is_none()
-            && (self.obs.dir.is_some() || !item.is_plugin())
     }
 
-    /// La versión de OBS que pide, si la que hay es más vieja.
+    /// Lo que falta para poder instalarlo: OBS, o uno más nuevo.
     pub fn needs(&self, item: &Item, l: Lang) -> Option<String> {
         match &item.content {
+            Content::Plugin { .. } if self.obs.dir.is_none() => Some(missing_obs(l).into()),
             Content::Plugin { min_obs, .. } if !self.obs.supports(min_obs) => {
                 Some(format!("{} {min_obs}", l.t("Necesita OBS", "Needs OBS")))
             }
@@ -45,6 +45,10 @@ impl Places {
     pub fn lacks_engine(&self, item: &Item) -> bool {
         !item.is_plugin() && !self.obs.has(ENGINE)
     }
+}
+
+pub fn missing_obs(l: Lang) -> &'static str {
+    l.t("OBS no está instalado", "OBS is not installed")
 }
 
 /// Lo que se muestra al terminar.
