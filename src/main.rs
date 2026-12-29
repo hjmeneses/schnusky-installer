@@ -8,6 +8,8 @@ mod index;
 mod net;
 mod obs;
 mod ops;
+mod packs;
+mod place;
 mod win;
 
 use std::process::ExitCode;

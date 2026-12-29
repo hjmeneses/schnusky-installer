@@ -3,9 +3,10 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use crate::index::{Item, version};
+use crate::index::version;
 use crate::win;
 
+#[derive(Clone)]
 pub struct Obs {
     /// Carpeta de OBS; `None` si no está instalado.
     pub dir: Option<PathBuf>,
@@ -28,6 +29,14 @@ pub enum State {
 }
 
 impl State {
+    pub fn compare(have: String, latest: &str) -> State {
+        match version(&have).cmp(&version(latest)) {
+            std::cmp::Ordering::Less => State::Outdated(have),
+            std::cmp::Ordering::Equal => State::Current(have),
+            std::cmp::Ordering::Greater => State::Newer(have),
+        }
+    }
+
     pub fn installed(&self) -> bool {
         !matches!(self, State::Missing | State::Legacy)
     }
@@ -74,33 +83,47 @@ impl Obs {
     }
 
     /// OBS acepta plugins compilados para su misma versión mayor y menor, o para una anterior.
-    pub fn supports(&self, item: &Item) -> bool {
+    pub fn supports(&self, min_obs: &str) -> bool {
         let Some(have) = self.version else {
             return true;
         };
-        let need = version(&item.min_obs);
+        let need = version(min_obs);
         let part = |i: usize| need.get(i).copied().unwrap_or(0);
         (have[0], have[1]) >= (part(0), part(1))
     }
 
-    pub fn state(&self, item: &Item) -> State {
-        let folder = self.plugins.join(&item.id);
-        if !folder.join(format!("{}.dll", item.id)).is_file() {
-            let old = self.dir.as_ref().is_some_and(|d| {
-                d.join("obs-plugins\\64bit")
-                    .join(format!("{}.dll", item.id))
-                    .is_file()
-            });
-            return if old { State::Legacy } else { State::Missing };
+    fn folder_has(&self, module: &str) -> bool {
+        let dll = format!("{module}.dll");
+        let folder = self.plugins.join(module);
+        folder.join(&dll).is_file() || folder.join("bin\\64bit").join(&dll).is_file()
+    }
+
+    /// Si la copia está en la carpeta de OBS, donde se instalaban antes.
+    fn legacy_has(&self, module: &str) -> bool {
+        self.dir.as_ref().is_some_and(|d| {
+            d.join("obs-plugins\\64bit")
+                .join(format!("{module}.dll"))
+                .is_file()
+        })
+    }
+
+    pub fn has(&self, module: &str) -> bool {
+        self.folder_has(module) || self.legacy_has(module)
+    }
+
+    pub fn state(&self, id: &str, latest: &str) -> State {
+        if !self.folder_has(id) {
+            return if self.legacy_has(id) {
+                State::Legacy
+            } else {
+                State::Missing
+            };
         }
+        let folder = self.plugins.join(id);
         let Some(have) = installed_version(&folder) else {
             return State::Unknown;
         };
-        match version(&have).cmp(&version(&item.version)) {
-            std::cmp::Ordering::Less => State::Outdated(have),
-            std::cmp::Ordering::Equal => State::Current(have),
-            std::cmp::Ordering::Greater => State::Newer(have),
-        }
+        State::compare(have, latest)
     }
 }
 

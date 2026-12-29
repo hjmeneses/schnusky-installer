@@ -9,9 +9,9 @@ use std::path::{Component, Path, PathBuf};
 use sha2::{Digest, Sha256};
 
 use crate::i18n::Lang;
-use crate::index::Item;
-use crate::net;
+use crate::index::{Download, Item};
 use crate::obs::{Obs, installed_version};
+use crate::{net, win};
 
 const MAX_UNPACKED: u64 = 500 << 20;
 const KEEP_BACKUPS: usize = 2;
@@ -23,6 +23,8 @@ pub enum Fail {
     Denied,
     /// Otro programa tiene abierto un archivo.
     Busy,
+    /// La carpeta de los shaders no se deja escribir. Ser administrador no lo arregla.
+    Folder(PathBuf),
     Net(String),
     Sum,
     Zip(String),
@@ -41,10 +43,18 @@ impl Fail {
                 .into(),
             Fail::Busy => l
                 .t(
-                    "Otro programa está usando los archivos del plugin",
-                    "Another program is using the plugin's files",
+                    "Otro programa está usando sus archivos",
+                    "Another program is using its files",
                 )
                 .into(),
+            Fail::Folder(dir) => format!(
+                "{} {}",
+                l.t(
+                    "Windows no dejó escribir. Elige otra carpeta para los shaders:",
+                    "Windows did not allow writing. Choose another folder for the shaders:"
+                ),
+                dir.display()
+            ),
             Fail::Net(e) => format!("{}: {e}", l.t("No se pudo descargar", "Could not download")),
             Fail::Sum => l
                 .t(
@@ -76,14 +86,16 @@ impl From<io::Error> for Fail {
 }
 
 /// Baja, comprueba y pone el plugin. `progress` recibe los bytes descargados.
-pub fn install(obs: &Obs, item: &Item, progress: impl FnMut(u64)) -> Result<(), Fail> {
+pub fn install(
+    obs: &Obs,
+    item: &Item,
+    zip: &Download,
+    progress: impl FnMut(u64),
+) -> Result<(), Fail> {
     if obs.running() {
         return Err(Fail::ObsOpen);
     }
-    let zip = net::get(&item.zip.url, item.zip.size, progress).map_err(Fail::Net)?;
-    if zip.len() as u64 != item.zip.size || hex(&Sha256::digest(&zip)) != item.zip.sha256 {
-        return Err(Fail::Sum);
-    }
+    let zip = download(zip, progress)?;
     let work = Work::new(obs, &item.id)?;
     unpack(&zip, item, &work.new)?;
     if obs.running() {
@@ -91,6 +103,15 @@ pub fn install(obs: &Obs, item: &Item, progress: impl FnMut(u64)) -> Result<(), 
     }
     fs::create_dir_all(&obs.plugins)?;
     swap(&obs.plugins.join(&item.id), &item.id, &work)
+}
+
+/// Los bytes, solo si coinciden con el tamaño y la suma de la lista.
+pub fn download(from: &Download, progress: impl FnMut(u64)) -> Result<Vec<u8>, Fail> {
+    let data = net::get(&from.url, from.size, progress).map_err(Fail::Net)?;
+    if data.len() as u64 != from.size || sha256(&data) != from.sha256 {
+        return Err(Fail::Sum);
+    }
+    Ok(data)
 }
 
 /// Guarda el plugin en los respaldos y lo saca de OBS.
@@ -108,8 +129,7 @@ pub fn remove(obs: &Obs, item: &Item) -> Result<(), Fail> {
 }
 
 pub fn backups_dir() -> PathBuf {
-    let base = std::env::var_os("LOCALAPPDATA").map_or_else(std::env::temp_dir, PathBuf::from);
-    base.join("Schnusky Installer\\backups")
+    win::local_data().join("backups")
 }
 
 /// Carpeta de trabajo, junto a la de plugins para que mover sea instantáneo. Se limpia sola.
@@ -218,7 +238,7 @@ fn swap(target: &Path, id: &str, work: &Work) -> Result<(), Fail> {
 }
 
 /// El antivirus suele retener un momento las DLL recién escritas: se insiste un par de segundos.
-fn rename(from: &Path, to: &Path) -> io::Result<()> {
+pub fn rename(from: &Path, to: &Path) -> io::Result<()> {
     let mut tries = 0;
     loop {
         match fs::rename(from, to) {
@@ -259,6 +279,16 @@ fn back_up(target: &Path, id: &str) -> Result<(), Fail> {
         return Err(Fail::Disk(format!("link: {}", target.display())));
     }
     let version = installed_version(target).unwrap_or_else(|| "unknown".into());
+    save_backup(id, &version, |to| copy_dir(target, to))?;
+    Ok(())
+}
+
+/// Un respaldo en `backups\\<id>\\<version>`; `fill` copia lo que lleve dentro.
+pub fn save_backup(
+    id: &str,
+    version: &str,
+    fill: impl FnOnce(&Path) -> io::Result<()>,
+) -> io::Result<()> {
     let version: String = version
         .chars()
         .map(|c| {
@@ -279,7 +309,7 @@ fn back_up(target: &Path, id: &str) -> Result<(), Fail> {
     if partial.exists() {
         fs::remove_dir_all(&partial)?;
     }
-    copy_dir(target, &partial)?;
+    fill(&partial)?;
     if done.exists() {
         fs::remove_dir_all(&done)?;
     }
@@ -317,6 +347,10 @@ fn copy_dir(from: &Path, to: &Path) -> io::Result<()> {
         }
     }
     Ok(())
+}
+
+pub fn sha256(data: &[u8]) -> String {
+    hex(&Sha256::digest(data))
 }
 
 fn hex(bytes: &[u8]) -> String {

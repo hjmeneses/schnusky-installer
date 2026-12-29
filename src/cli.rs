@@ -6,7 +6,8 @@ use std::process::ExitCode;
 use crate::i18n::Lang;
 use crate::index::{self, Index, Item};
 use crate::obs::{Obs, State};
-use crate::ops;
+use crate::packs::Packs;
+use crate::place::{Places, done_text};
 
 pub const HELP: &str = "\
 schnusky-installer                       abre la ventana / opens the window
@@ -15,6 +16,7 @@ schnusky-installer --install a,b | all   instala o actualiza / installs or updat
 schnusky-installer --remove a,b          quita, con respaldo / removes, keeping a backup
 
   --obs CARPETA     un OBS portátil / a portable OBS
+  --shaders CARPETA dónde van los shaders / where the shaders go
   --index ARCHIVO   otra lista / another list
   --select a,b      los deja marcados en la ventana / ticks them in the window
   --lang es|en";
@@ -26,6 +28,7 @@ pub struct Args {
     pub remove: Vec<String>,
     pub select: Option<Vec<String>>,
     pub obs: Option<PathBuf>,
+    pub shaders: Option<PathBuf>,
     pub index: Option<PathBuf>,
     pub lang: Option<Lang>,
     pub help: bool,
@@ -47,8 +50,15 @@ impl Args {
                 let text = std::fs::read_to_string(path).map_err(|e| e.to_string())?;
                 index::parse(&text)
             }
-            None => Ok(index::embedded()),
+            None => Ok(index::stored()),
         }
+    }
+
+    pub fn places(&self) -> Result<Places, String> {
+        Ok(Places {
+            obs: Obs::find(self.obs.as_deref())?,
+            packs: Packs::find(self.shaders.as_deref()),
+        })
     }
 }
 
@@ -70,6 +80,7 @@ pub fn parse(args: impl Iterator<Item = String>) -> Result<Args, String> {
             "--remove" => out.remove = ids(value()?),
             "--select" => out.select = Some(ids(value()?)),
             "--obs" => out.obs = Some(value()?.into()),
+            "--shaders" => out.shaders = Some(value()?.into()),
             "--index" => out.index = Some(value()?.into()),
             "--lang" => {
                 out.lang = Some(match value()?.as_str() {
@@ -90,15 +101,15 @@ pub fn run(args: &Args) -> ExitCode {
         return ExitCode::SUCCESS;
     }
     let l = args.lang();
-    let (index, obs) = match (load(args), Obs::find(args.obs.as_deref())) {
-        (Ok(index), Ok(obs)) => (index, obs),
+    let (index, places) = match (load(args), args.places()) {
+        (Ok(index), Ok(places)) => (index, places),
         (Err(e), _) | (_, Err(e)) => {
             eprintln!("{e}");
             return ExitCode::FAILURE;
         }
     };
     if args.list {
-        return list(&index, &obs, l);
+        return list(&index, &places, l);
     }
     let mut failed = false;
     for (ids, install) in [(&args.remove, false), (&args.install, true)] {
@@ -113,7 +124,7 @@ pub fn run(args: &Args) -> ExitCode {
                 failed = true;
             }
             for item in items {
-                match act(&obs, item, install, l) {
+                match act(&places, item, install, l) {
                     Ok(text) => println!("{}: {text}", item.id),
                     Err(text) => {
                         eprintln!("{}: {text}", item.id);
@@ -128,34 +139,36 @@ pub fn run(args: &Args) -> ExitCode {
 
 fn load(args: &Args) -> Result<Index, String> {
     let index = args.load_index()?;
-    let newer = args.index.is_none().then(index::fetch).flatten();
-    Ok(newer.unwrap_or(index))
+    if args.index.is_some() {
+        return Ok(index);
+    }
+    Ok(index::fetch(&index.generated).unwrap_or(index))
 }
 
-fn act(obs: &Obs, item: &Item, install: bool, l: Lang) -> Result<String, String> {
-    let state = obs.state(item);
+fn act(places: &Places, item: &Item, install: bool, l: Lang) -> Result<String, String> {
+    let state = places.state(item);
     if !install {
         if !state.installed() {
             return Err(l.t("no está instalado", "not installed").into());
         }
-        ops::remove(obs, item).map_err(|e| e.text(l))?;
-        return Ok(l.t("quitado", "removed").into());
+        let kept = places.remove(item).map_err(|e| e.text(l))?;
+        return Ok(done_text(false, &kept, l));
     }
-    match state {
-        State::Current(_) | State::Newer(_) => {
-            Ok(l.t("ya está al día", "already up to date").into())
-        }
-        State::Legacy => Err(legacy_text(l).into()),
-        _ if !obs.supports(item) => Err(needs_text(item, l)),
-        _ => {
-            ops::install(obs, item, |_| {}).map_err(|e| e.text(l))?;
-            Ok(format!(
-                "{} {}",
-                l.t("instalado", "installed"),
-                item.version
-            ))
-        }
+    if let State::Current(_) | State::Newer(_) = state {
+        return Ok(l.t("ya está al día", "already up to date").into());
     }
+    if state == State::Legacy {
+        return Err(legacy_text(l).into());
+    }
+    if let Some(text) = places.needs(item, l) {
+        return Err(text);
+    }
+    let kept = places.install(item, l, |_| {}).map_err(|e| e.text(l))?;
+    let mut text = format!("{} {}", item.version, done_text(true, &kept, l));
+    if places.lacks_engine(item) {
+        text += &format!(". {}", engine_text(l));
+    }
+    Ok(text)
 }
 
 pub fn legacy_text(l: Lang) -> &'static str {
@@ -165,17 +178,22 @@ pub fn legacy_text(l: Lang) -> &'static str {
     )
 }
 
-pub fn needs_text(item: &Item, l: Lang) -> String {
-    format!("{} {}", l.t("Necesita OBS", "Needs OBS"), item.min_obs)
+pub fn engine_text(l: Lang) -> &'static str {
+    l.t(
+        "Falta el plugin obs-shaderfilter, de Exeldro, para usarlos en OBS",
+        "The obs-shaderfilter plugin, by Exeldro, is missing: OBS needs it to use them",
+    )
 }
 
-fn list(index: &Index, obs: &Obs, l: Lang) -> ExitCode {
-    let version = obs
+fn list(index: &Index, places: &Places, l: Lang) -> ExitCode {
+    let version = places
+        .obs
         .version
         .map_or("?".into(), |v| format!("{}.{}.{}", v[0], v[1], v[2]));
-    println!("OBS {version}  {}", obs.plugins.display());
+    println!("OBS {version}  {}", places.obs.plugins.display());
+    println!("Shaders  {}", places.packs.dir.display());
     for item in &index.items {
-        let (mark, have) = match obs.state(item) {
+        let (mark, have) = match places.state(item) {
             State::Missing => ("-", String::new()),
             State::Unknown => ("?", "?".into()),
             State::Outdated(v) => ("↑", v),

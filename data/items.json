@@ -293,6 +293,76 @@
         "en": "Inside OBS: keeps plugins from other authors up to date."
       },
       "repo": "hjmeneses/schnusky-plugin-manager"
+    },
+    {
+      "id": "loving-spies",
+      "kind": "shaders",
+      "group": "shaders",
+      "name": {
+        "es": "Loving Spies",
+        "en": "Loving Spies"
+      },
+      "about": {
+        "es": "Intro de cañón de pistola, sangre que escurre y títulos en silueta.",
+        "en": "Gun-barrel intro, dripping blood and silhouette titles."
+      },
+      "repo": "hjmeneses/schnusky-loving-spies"
+    },
+    {
+      "id": "retro-tv",
+      "kind": "shaders",
+      "group": "shaders",
+      "name": {
+        "es": "Retro TV",
+        "en": "Retro TV"
+      },
+      "about": {
+        "es": "Túnel del tiempo, la otra dimensión, teletransportador, emblema giratorio y caja de voz.",
+        "en": "Time tunnel, the other dimension, teleporter, spinning emblem and voice box."
+      },
+      "repo": "hjmeneses/schnusky-retro-tv"
+    },
+    {
+      "id": "modern-tv",
+      "kind": "shaders",
+      "group": "shaders",
+      "name": {
+        "es": "Modern TV",
+        "en": "Modern TV"
+      },
+      "about": {
+        "es": "Glitches digitales, trazo de luz, agujero negro, hongo que se extiende y lluvia digital.",
+        "en": "Digital glitches, a light trace, a black hole, a spreading fungus and digital rain."
+      },
+      "repo": "hjmeneses/schnusky-modern-tv"
+    },
+    {
+      "id": "liquid-glass",
+      "kind": "shaders",
+      "group": "shaders",
+      "name": {
+        "es": "Liquid Glass",
+        "en": "Liquid Glass"
+      },
+      "about": {
+        "es": "Vidrio líquido con desenfoque, refracción y brillo en el borde.",
+        "en": "Liquid glass with blur, refraction and a rim light."
+      },
+      "repo": "hjmeneses/schnusky-liquid-glass"
+    },
+    {
+      "id": "kr36",
+      "kind": "shaders",
+      "group": "shaders",
+      "name": {
+        "es": "KR36",
+        "en": "KR36"
+      },
+      "about": {
+        "es": "Títulos cromados que llegan volando desde el espacio con estelas de luz.",
+        "en": "Chrome titles that fly in from deep space with light streaks."
+      },
+      "repo": "hjmeneses/schnusky-kr36"
     }
   ]
 }

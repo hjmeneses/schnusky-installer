@@ -1,0 +1,56 @@
+name: Lista
+run-name: Lista de versiones (${{ github.event_name }})
+
+# Arma index.json con la última release de cada plugin y pack, y lo publica en la rama data.
+# El instalador lee ese archivo, así que una versión nueva aparece sola en unas horas.
+on:
+  schedule:
+    - cron: '47 */6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['data/items.json', 'tools/make-index.py', '.github/workflows/index.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: index
+  cancel-in-progress: false
+
+jobs:
+  index:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Rama data
+        run: |
+          if git fetch --depth=1 origin data:refs/remotes/origin/data 2>/dev/null; then
+            git worktree add -B data out origin/data
+          else
+            git worktree add --orphan -b data out
+          fi
+
+      - name: Armar la lista
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I tools/make-index.py --out out/index.json
+
+      - name: Publicar
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        working-directory: out
+        run: |
+          git add index.json
+          if git diff --cached --quiet; then
+            echo 'Sin cambios'
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -q -m 'Lista actualizada'
+          git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.git" data

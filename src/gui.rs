@@ -9,11 +9,13 @@ use eframe::egui::{
     Frame, Layout, Margin, ProgressBar, RichText, ScrollArea, Stroke, Vec2,
 };
 
-use crate::cli::{Args, legacy_text, needs_text};
+use crate::cli::{Args, engine_text, legacy_text};
 use crate::i18n::Lang;
 use crate::index::{self, Index, Item};
-use crate::obs::{Obs, State};
+use crate::obs::State;
 use crate::ops::{self, Fail};
+use crate::packs::{ENGINE, ENGINE_PAGE};
+use crate::place::{Places, done_text};
 use crate::win;
 
 const BG: Color32 = Color32::from_rgb(0x17, 0x18, 0x1c);
@@ -29,12 +31,14 @@ const RED: Color32 = Color32::from_rgb(0xf0, 0x8a, 0x7e);
 
 const POLL: Duration = Duration::from_secs(1);
 
-const GROUPS: [(&str, &str, &str); 5] = [
+const SHADERS: &str = "shaders";
+const GROUPS: [(&str, &str, &str); 6] = [
     ("", "Todo", "All"),
     ("effects", "Efectos", "Effects"),
     ("sources", "Fuentes", "Sources"),
     ("voice", "Voz", "Voice"),
     ("tools", "Herramientas", "Tools"),
+    (SHADERS, "Shaders", "Shaders"),
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -45,7 +49,8 @@ enum Act {
 
 enum Msg {
     Bytes(String, u64),
-    Done(String, Act, Result<(), Fail>),
+    /// Con los archivos de la persona que se conservaron.
+    Done(String, Act, Result<Vec<String>, Fail>),
     End,
 }
 
@@ -61,7 +66,7 @@ struct App {
     args: Args,
     lang: Lang,
     index: Index,
-    obs: Obs,
+    places: Places,
     states: Vec<State>,
     ticked: BTreeSet<String>,
     group: &'static str,
@@ -73,13 +78,13 @@ struct App {
     open: bool,
     polled: Instant,
     /// Por plugin, en qué quedó la última acción.
-    results: Vec<(String, Result<&'static str, String>)>,
+    results: Vec<(String, Result<String, String>)>,
     denied: bool,
 }
 
 pub fn run(args: Args) -> Result<(), String> {
     let index = args.load_index()?;
-    let obs = Obs::find(args.obs.as_deref())?;
+    let places = args.places()?;
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_icon(
@@ -95,7 +100,7 @@ pub fn run(args: Args) -> Result<(), String> {
         options,
         Box::new(move |cc| {
             style(&cc.egui_ctx);
-            Ok(Box::new(App::new(args, index, obs, &cc.egui_ctx)))
+            Ok(Box::new(App::new(args, index, places, &cc.egui_ctx)))
         }),
     )
     .map_err(|e| e.to_string())
@@ -198,13 +203,14 @@ fn megabytes(bytes: u64) -> String {
 }
 
 impl App {
-    fn new(args: Args, index: Index, obs: Obs, ctx: &egui::Context) -> App {
+    fn new(args: Args, index: Index, places: Places, ctx: &egui::Context) -> App {
         // Se abre con la lista que trae el programa; la publicada llega en segundo plano
         let newer = args.index.is_none().then(|| {
             let (tx, rx) = channel();
             let ctx = ctx.clone();
+            let than = index.generated.clone();
             std::thread::spawn(move || {
-                let _ = tx.send(index::fetch());
+                let _ = tx.send(index::fetch(&than));
                 ctx.request_repaint();
             });
             rx
@@ -213,8 +219,8 @@ impl App {
             lang: args.lang(),
             args,
             index,
-            open: obs.running(),
-            obs,
+            open: places.obs.running(),
+            places,
             states: Vec::new(),
             ticked: BTreeSet::new(),
             group: "",
@@ -232,7 +238,12 @@ impl App {
     }
 
     fn read_states(&mut self) {
-        self.states = self.index.items.iter().map(|i| self.obs.state(i)).collect();
+        self.states = self
+            .index
+            .items
+            .iter()
+            .map(|i| self.places.state(i))
+            .collect();
     }
 
     /// Al abrir: lo que se pidió con --select o, si no, lo que tiene actualización.
@@ -251,17 +262,12 @@ impl App {
         self.index.items.iter().zip(&self.states)
     }
 
-    fn can_install(&self, item: &Item, state: &State) -> bool {
-        matches!(state, State::Missing | State::Unknown | State::Outdated(_))
-            && self.obs.supports(item)
-    }
-
     /// Lo marcado a lo que se le puede hacer eso.
     fn chosen(&self, act: Act) -> Vec<Item> {
         self.rows()
             .filter(|(i, _)| self.ticked.contains(&i.id))
             .filter(|(i, s)| match act {
-                Act::Install => self.can_install(i, s),
+                Act::Install => self.places.can_install(i, s),
                 Act::Remove => s.installed(),
             })
             .map(|(i, _)| i.clone())
@@ -271,8 +277,9 @@ impl App {
     fn ask(&mut self, act: Act, ctx: &egui::Context) {
         self.confirm_remove = false;
         self.denied = false;
-        self.open = self.obs.running();
-        if self.open {
+        self.open = self.places.obs.running();
+        // Los shaders se cambian con OBS abierto; las DLL no
+        if self.open && self.chosen(act).iter().any(Item::is_plugin) {
             self.waiting = Some(act);
         } else {
             self.start(act, ctx);
@@ -294,17 +301,16 @@ impl App {
             done: 0,
             current: None,
         });
-        let custom = self.args.obs.clone();
+        let places = self.places.clone();
+        let lang = self.lang;
         let ctx = ctx.clone();
         std::thread::spawn(move || {
-            let obs = Obs::find(custom.as_deref());
             for item in items {
                 let _ = tx.send(Msg::Bytes(item.id.clone(), 0));
                 ctx.request_repaint();
-                let result = match &obs {
-                    Err(e) => Err(Fail::Disk(e.clone())),
-                    Ok(obs) if act == Act::Remove => ops::remove(obs, &item),
-                    Ok(obs) => ops::install(obs, &item, |bytes| {
+                let result = match act {
+                    Act::Remove => places.remove(&item),
+                    Act::Install => places.install(&item, lang, |bytes| {
                         let _ = tx.send(Msg::Bytes(item.id.clone(), bytes));
                         ctx.request_repaint();
                     }),
@@ -328,12 +334,9 @@ impl App {
                     job.done += 1;
                     changed = true;
                     let shown = match result {
-                        Ok(()) => {
+                        Ok(files) => {
                             self.ticked.remove(&id);
-                            Ok(match act {
-                                Act::Install => l.t("Listo", "Done"),
-                                Act::Remove => l.t("Quitado, con respaldo", "Removed, backup kept"),
-                            })
+                            Ok(done_text(act == Act::Install, &files, l))
                         }
                         Err(e) => {
                             self.denied |= matches!(e, Fail::Denied);
@@ -375,7 +378,7 @@ impl App {
         self.receive();
         if self.polled.elapsed() >= POLL {
             self.polled = Instant::now();
-            self.open = self.obs.running();
+            self.open = self.places.obs.running();
             if self.job.is_none() {
                 self.read_states();
             }
@@ -393,7 +396,7 @@ impl App {
         ui.horizontal(|ui| {
             ui.label(bold("Schnusky Installer", 23.0));
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                let (text, color) = match (self.obs.version, &self.obs.dir) {
+                let (text, color) = match (self.places.obs.version, &self.places.obs.dir) {
                     (_, None) => (
                         l.t("OBS no está instalado", "OBS is not installed").into(),
                         RED,
@@ -402,7 +405,7 @@ impl App {
                     (Some(v), _) => (format!("OBS {}.{}.{}", v[0], v[1], v[2]), DIM),
                 };
                 ui.label(RichText::new(text).color(color))
-                    .on_hover_text(self.obs.plugins.display().to_string());
+                    .on_hover_text(self.places.obs.plugins.display().to_string());
             });
         });
         ui.add_space(4.0);
@@ -428,7 +431,7 @@ impl App {
             if !self.group.is_empty() && item.group != self.group {
                 continue;
             }
-            let usable = !busy && (state.installed() || self.can_install(item, state));
+            let usable = !busy && (state.installed() || self.places.can_install(item, state));
             let mut on = self.ticked.contains(&item.id);
             let frame = Frame::new()
                 .fill(if on { CARD_ON } else { CARD })
@@ -486,6 +489,62 @@ impl App {
             }
             None => {}
         }
+        if item.is_plugin() || !state.installed() {
+            return;
+        }
+        if self.group != SHADERS && self.places.lacks_engine(item) {
+            ui.label(small(engine_text(l), RED));
+        }
+        ui.horizontal(|ui| {
+            // Los nombres en inglés viven en en/
+            let folder = self.places.packs.folder(&item.id);
+            let folder = Some(folder.join(l.t("", "en")))
+                .filter(|f| f.is_dir())
+                .unwrap_or(folder);
+            if ui.link(l.t("Abrir carpeta", "Open folder")).clicked() {
+                win::open(&folder);
+            }
+            let copy = ui.link(l.t("Copiar ruta", "Copy path")).on_hover_text(l.t(
+                "Pégala en la ventana de archivos de OBS",
+                "Paste it in the OBS file window",
+            ));
+            if copy.clicked() {
+                ui.ctx().copy_text(folder.display().to_string());
+            }
+        });
+    }
+
+    /// Arriba de los packs: dónde se guardan y si falta el plugin que los dibuja.
+    fn shaders_card(&mut self, ui: &mut egui::Ui) {
+        let l = self.lang;
+        ui.horizontal(|ui| {
+            ui.label(RichText::new(l.t("Se guardan en", "They are kept in")).color(DIM));
+            ui.label(self.places.packs.dir.display().to_string());
+            let change = Button::new(l.t("Cambiar", "Change")).small();
+            let change = ui
+                .add_enabled(self.job.is_none(), change)
+                .on_hover_text(l.t(
+                    "Lo ya instalado se queda donde está, porque OBS lo busca ahí",
+                    "What is already installed stays where it is, because OBS looks for it there",
+                ));
+            if change.clicked()
+                && let Some(dir) = rfd::FileDialog::new()
+                    .set_directory(&self.places.packs.dir)
+                    .pick_folder()
+            {
+                self.places.packs.choose(dir);
+                self.read_states();
+            }
+        });
+        if self.places.obs.dir.is_some() && !self.places.obs.has(ENGINE) {
+            ui.horizontal(|ui| {
+                ui.label(RichText::new(engine_text(l)).color(RED));
+                if ui.link(l.t("Abrir su página", "Open its page")).clicked() {
+                    win::open(ENGINE_PAGE);
+                }
+            });
+        }
+        ui.add_space(4.0);
     }
 
     /// A la derecha de cada renglón: la versión y qué falta hacer.
@@ -494,20 +553,25 @@ impl App {
         ui.allocate_ui_with_layout(Vec2::new(150.0, 40.0), Layout::top_down(Align::Max), |ui| {
             ui.spacing_mut().item_spacing.y = 2.0;
             let new = &item.version;
+            let needs = self.places.needs(item, l);
             let (top, bottom, color) = match state {
-                _ if !self.obs.supports(item) => (new.clone(), needs_text(item, l), RED),
+                _ if needs.is_some() => (new.clone(), needs.unwrap_or_default(), RED),
                 State::Missing => (
                     new.clone(),
                     format!(
                         "{} · {}",
                         l.t("Sin instalar", "Not installed"),
-                        megabytes(item.zip.size)
+                        megabytes(item.size())
                     ),
                     DIM,
                 ),
                 State::Unknown => (
                     format!("? → {new}"),
-                    l.t("Versión desconocida", "Unknown version").into(),
+                    if item.is_plugin() {
+                        l.t("Versión desconocida", "Unknown version").into()
+                    } else {
+                        l.t("Le faltan archivos", "Files are missing").into()
+                    },
                     AMBER,
                 ),
                 State::Outdated(v) => (
@@ -547,7 +611,7 @@ impl App {
                     let item = self.index.items.iter().find(|i| i.id == *id);
                     (
                         item.map_or(id.clone(), |i| i.name.get(l).to_string()),
-                        item.map_or(0.0, |i| *bytes as f32 / i.zip.size.max(1) as f32),
+                        item.map_or(0.0, |i| *bytes as f32 / i.size().max(1) as f32),
                     )
                 }
             };
@@ -585,13 +649,18 @@ impl App {
                 15.0,
             ));
             ui.horizontal(|ui| {
-                ui.label(
-                    RichText::new(l.t(
+                let text = if remove.iter().any(|i| !i.is_plugin()) {
+                    l.t(
+                        "Quedan en un respaldo. Los filtros de OBS que usen esos shaders dejarán de verse.",
+                        "They are kept in a backup. OBS filters using those shaders will stop working.",
+                    )
+                } else {
+                    l.t(
                         "Quedan en un respaldo y su configuración no se borra.",
                         "They are kept in a backup and their settings are not deleted.",
-                    ))
-                    .color(DIM),
-                );
+                    )
+                };
+                ui.label(RichText::new(text).color(DIM));
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     if ui
                         .add(primary(l.t("Sí, quitar", "Yes, remove").into()))
@@ -623,7 +692,7 @@ impl App {
         ui.horizontal(|ui| {
             let missing: Vec<String> = self
                 .rows()
-                .filter(|(i, s)| self.can_install(i, s))
+                .filter(|(i, s)| self.places.can_install(i, s))
                 .map(|(i, _)| i.id.clone())
                 .collect();
             let all = !missing.is_empty() && missing.iter().all(|id| self.ticked.contains(id));
@@ -648,7 +717,7 @@ impl App {
                 win::open(ops::backups_dir());
             }
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                let size: u64 = install.iter().map(|i| i.zip.size).sum();
+                let size: u64 = install.iter().map(Item::size).sum();
                 let new = install.iter().any(|i| {
                     self.rows()
                         .any(|(r, s)| r.id == i.id && *s == State::Missing)
@@ -662,10 +731,7 @@ impl App {
                     0 => verb.to_string(),
                     n => format!("{verb} {n} · {}", megabytes(size)),
                 };
-                if ui
-                    .add_enabled(!install.is_empty() && self.obs.dir.is_some(), primary(text))
-                    .clicked()
-                {
+                if ui.add_enabled(!install.is_empty(), primary(text)).clicked() {
                     self.ask(Act::Install, &ctx);
                 }
                 let text = match remove.len() {
@@ -687,6 +753,9 @@ impl App {
         if let Some(dir) = &self.args.obs {
             args.extend(["--obs".into(), dir.display().to_string()]);
         }
+        // Explícita: otro usuario, el administrador, tendría otros Documentos
+        let shaders = self.places.packs.dir.display().to_string();
+        args.extend(["--shaders".into(), shaders]);
         let ticked: Vec<&str> = self.ticked.iter().map(String::as_str).collect();
         args.extend(["--select".into(), ticked.join(",")]);
         if win::relaunch_as_admin(&args) {
@@ -717,6 +786,9 @@ impl eframe::App for App {
                     .auto_shrink([false, false])
                     .show(ui, |ui| {
                         ui.add_space(12.0);
+                        if self.group == SHADERS {
+                            self.shaders_card(ui);
+                        }
                         self.list(ui);
                         ui.add_space(12.0);
                     });

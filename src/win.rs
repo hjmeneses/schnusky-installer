@@ -48,6 +48,12 @@ pub fn registry_text(key: &str, name: &str) -> Option<OsString> {
     (r == ERROR_SUCCESS).then(|| from_wide(&buf))
 }
 
+/// Lo que guarda este programa: respaldos, ajustes y la última lista.
+pub fn local_data() -> PathBuf {
+    let base = std::env::var_os("LOCALAPPDATA").map_or_else(std::env::temp_dir, PathBuf::from);
+    base.join("Schnusky Installer")
+}
+
 /// Versión de un `.exe`: mayor, menor y revisión. Se lee el texto "ProductVersion", porque OBS deja en
 /// cero los campos numéricos.
 pub fn file_version(path: &Path) -> Option<[u32; 3]> {

@@ -2,7 +2,7 @@
 
 Un `.exe` chico que instala, actualiza y quita **nuestros** plugins y shaders de OBS desde una sola ventana.
 
-Estado: 2026-12-29. Hito 1 programado y probado en un OBS portátil; aún no se publica.
+Estado: 2026-12-29. Hitos 1 y 2 programados y probados en un OBS portátil; aún no se publica.
 
 ## 1. Para qué
 
@@ -72,8 +72,7 @@ La Action junta dos cosas:
       "name": { "es": "Retro TV", "en": "Retro TV" },
       "repo": "hjmeneses/schnusky-retro-tv",
       "version": "1.2",
-      "needs": ["obs-shaderfilter"],
-      "files": [ { "path": "tunel.shader", "url": "…/v1.2/tunel.shader", "size": 7533, "sha256": "…" } ]
+      "files": [ { "path": "tunel.shader", "url": "…/<commit>/tunel.shader", "size": 7533, "sha256": "…" } ]
     }
   ]
 }
@@ -81,7 +80,9 @@ La Action junta dos cosas:
 
 **Por qué no usar directo el [catálogo de plugins](https://github.com/hjmeneses/schnusky-plugin-catalog):** no trae las sumas ni los shaders, y le faltan dos de nuestros plugins (Animated Image y nuestra versión de Soundboard). De ahí solo se toma la versión mínima de OBS.
 
-Si no hay red se usa el último `index.json` guardado: se ve qué tienes instalado, pero no se puede instalar.
+Si no hay red se usa el último `index.json` guardado, o el que trae el programa: se ve qué tienes instalado, pero no se puede instalar.
+
+Si el release de un repo está incompleto, la Action conserva la versión anterior de ese renglón y sigue con los demás. Las sumas de los shaders se calculan sobre el commit de la versión, no sobre el tag, porque un tag se puede mover.
 
 ## 5. Plugins
 
@@ -107,10 +108,11 @@ Revisado el 2026-12-29: los 21 zip de Windows traen una sola carpeta, `<módulo>
 
 Cinco packs: Loving Spies, Retro TV, Modern TV, Liquid Glass y KR36.
 
-- Van a `Documentos\Schnusky Shaders\<pack>\`; la carpeta se puede cambiar.
+- Van a `C:\Users\<usuario>\Schnusky Shaders\<pack>\`; la carpeta se puede cambiar. No a Documentos: con OneDrive un archivo puede quedar solo en la nube, y OBS no lo encontraría sin internet.
 - La ruta **no lleva la versión**. OBS guarda la ruta completa de cada shader, así que al actualizar en el mismo lugar los filtros siguen funcionando.
 - Se copian los `.shader`, los `.lua` y los sonidos, con su carpeta `en/`. No se copian pruebas ni herramientas.
-- Si modificaste un archivo, no se pisa: el tuyo se guarda al lado como `nombre.mio.shader` y se avisa.
+- Se cambian archivo por archivo, aunque OBS esté abierto. Un `schnusky-pack.json` en la carpeta guarda la versión y la suma de lo que se puso.
+- Si modificaste un archivo, no se pisa: el tuyo se guarda al lado como `nombre.mio.shader` y se avisa. Lo que hayas agregado no se toca, ni al actualizar ni al quitar.
 - Botones **Abrir carpeta** y **Copiar ruta**, para cargarlo en OBS.
 - Necesitan [obs-shaderfilter](https://github.com/exeldro/obs-shaderfilter), de Exeldro. Si no está, se avisa con un enlace.
 
@@ -148,6 +150,6 @@ Las tomé yo para no frenar; cualquiera se puede cambiar.
 | Nombre | Schnusky Installer | Dice lo que hace |
 | Lenguaje | Rust | Ventana propia en un solo archivo |
 | Sistema | Solo Windows al principio | Es donde usamos y probamos los plugins |
-| Shaders | En Documentos | Se encuentran fácil desde el diálogo de OBS |
+| Shaders | En la carpeta del usuario | Se encuentran fácil y OneDrive no los toca |
 | Quitar | Mover a respaldo, no borrar | Permite arrepentirse |
 | Actualizarse a sí mismo | Solo avisa | Menos riesgo; winget lo haría solo |
