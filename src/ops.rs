@@ -117,6 +117,9 @@ pub fn stage(
     zip: &Download,
     progress: impl FnMut(u64),
 ) -> Result<Staged, Fail> {
+    if obs.running() {
+        return Err(Fail::ObsOpen); // que no baje en vano
+    }
     let zip = download(zip, progress)?;
     let work = Work::new(obs, &item.id)?;
     unpack(&zip, item, &work.new)?;
