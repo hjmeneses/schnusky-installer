@@ -1,8 +1,10 @@
 //! Español e inglés. Los dos textos van juntos donde se usan.
 
+use serde::{Deserialize, Serialize};
 use windows_sys::Win32::Globalization::GetUserDefaultUILanguage;
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
 pub enum Lang {
     Es,
     En,
@@ -16,6 +18,13 @@ impl Lang {
             Lang::Es
         } else {
             Lang::En
+        }
+    }
+
+    pub fn other(self) -> Self {
+        match self {
+            Lang::Es => Lang::En,
+            Lang::En => Lang::Es,
         }
     }
 

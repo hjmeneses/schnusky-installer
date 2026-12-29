@@ -5,20 +5,32 @@ use std::os::windows::ffi::{OsStrExt, OsStringExt};
 use std::path::{Path, PathBuf};
 use std::ptr::{null, null_mut};
 
-use windows_sys::Win32::Foundation::{CloseHandle, ERROR_SUCCESS, INVALID_HANDLE_VALUE};
-use windows_sys::Win32::Storage::FileSystem::{
-    GetFileVersionInfoSizeW, GetFileVersionInfoW, VerQueryValueW,
+use windows_sys::Win32::Foundation::{
+    CloseHandle, ERROR_ACCESS_DENIED, ERROR_SUCCESS, GetLastError, INVALID_HANDLE_VALUE,
 };
+use windows_sys::Win32::Storage::FileSystem::{
+    CreateFileW, DELETE, FILE_FLAG_BACKUP_SEMANTICS, FILE_FLAG_OPEN_REPARSE_POINT,
+    FILE_SHARE_DELETE, FILE_SHARE_READ, FILE_SHARE_WRITE, GetFileVersionInfoSizeW,
+    GetFileVersionInfoW, OPEN_EXISTING, VerQueryValueW,
+};
+use windows_sys::Win32::System::Com::{COINIT_APARTMENTTHREADED, CoInitializeEx, CoUninitialize};
 use windows_sys::Win32::System::Console::{ATTACH_PARENT_PROCESS, AttachConsole};
 use windows_sys::Win32::System::Diagnostics::ToolHelp::{
     CreateToolhelp32Snapshot, PROCESSENTRY32W, Process32FirstW, Process32NextW, TH32CS_SNAPPROCESS,
 };
+use windows_sys::Win32::System::LibraryLoader::{
+    LOAD_LIBRARY_SEARCH_SYSTEM32, SetDefaultDllDirectories,
+};
 use windows_sys::Win32::System::Registry::{HKEY_LOCAL_MACHINE, RRF_RT_REG_SZ, RegGetValueW};
 use windows_sys::Win32::System::Threading::{
-    OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION, QueryFullProcessImageNameW,
+    GetExitCodeProcess, INFINITE, OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION,
+    QueryFullProcessImageNameW, WaitForSingleObject,
 };
-use windows_sys::Win32::UI::Shell::ShellExecuteW;
-use windows_sys::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
+use windows_sys::Win32::UI::Input::KeyboardAndMouse::GetActiveWindow;
+use windows_sys::Win32::UI::Shell::{
+    SEE_MASK_NOASYNC, SEE_MASK_NOCLOSEPROCESS, SHELLEXECUTEINFOW, ShellExecuteExW, ShellExecuteW,
+};
+use windows_sys::Win32::UI::WindowsAndMessaging::{SW_HIDE, SW_SHOWNORMAL};
 
 fn wide(s: impl AsRef<OsStr>) -> Vec<u16> {
     s.as_ref().encode_wide().chain([0]).collect()
@@ -139,15 +151,6 @@ pub fn open(target: impl AsRef<OsStr>) {
     shell(None, target.as_ref(), "");
 }
 
-/// Vuelve a abrir este programa como administrador. `false` si la persona dijo que no.
-pub fn relaunch_as_admin(args: &[String]) -> bool {
-    let Ok(exe) = std::env::current_exe() else {
-        return false;
-    };
-    let args: Vec<String> = args.iter().map(|a| quote(a)).collect();
-    shell(Some("runas"), exe.as_os_str(), &args.join(" "))
-}
-
 fn shell(verb: Option<&str>, file: &OsStr, args: &str) -> bool {
     let (verb, file, args) = (verb.map(wide), wide(file), wide(args));
     let verb = verb.as_ref().map_or(null(), |v| v.as_ptr());
@@ -162,6 +165,78 @@ fn shell(verb: Option<&str>, file: &OsStr, args: &str) -> bool {
         )
     };
     r as isize > 32
+}
+
+/// La ventana de este programa, si es la que se está usando. Solo sirve desde el hilo de la ventana.
+pub fn active_window() -> isize {
+    unsafe { GetActiveWindow() as isize }
+}
+
+/// Corre este programa con permiso de administrador y espera a que termine. `None` si la persona no quiso
+/// darlo. `parent` es la ventana sobre la que sale el aviso de Windows.
+pub fn run_as_admin(args: &[String], parent: isize) -> Option<u32> {
+    let exe = wide(std::env::current_exe().ok()?);
+    let args: Vec<String> = args.iter().map(|a| quote(a)).collect();
+    let args = wide(args.join(" "));
+    let verb = wide(admin_verb());
+    unsafe {
+        let com = CoInitializeEx(null(), COINIT_APARTMENTTHREADED as u32);
+        let mut info: SHELLEXECUTEINFOW = std::mem::zeroed();
+        info.cbSize = size_of::<SHELLEXECUTEINFOW>() as u32;
+        info.fMask = SEE_MASK_NOCLOSEPROCESS | SEE_MASK_NOASYNC;
+        info.hwnd = parent as _;
+        info.lpVerb = verb.as_ptr();
+        info.lpFile = exe.as_ptr();
+        info.lpParameters = args.as_ptr();
+        info.nShow = SW_HIDE;
+        let started = ShellExecuteExW(&mut info) != 0 && !info.hProcess.is_null();
+        let mut code = u32::MAX;
+        if started {
+            WaitForSingleObject(info.hProcess, INFINITE);
+            GetExitCodeProcess(info.hProcess, &mut code);
+            CloseHandle(info.hProcess);
+        }
+        if com >= 0 {
+            CoUninitialize();
+        }
+        started.then_some(code)
+    }
+}
+
+fn admin_verb() -> &'static str {
+    // Para probar todo menos el aviso de Windows, que solo puede aceptar una persona
+    if cfg!(debug_assertions) && std::env::var_os("SCHNUSKY_NO_UAC").is_some() {
+        return "open";
+    }
+    "runas"
+}
+
+/// `false` solo si faltan permisos para mover o borrar eso; que no exista o esté en uso no cuenta.
+pub fn deletable(path: &Path) -> bool {
+    let path = wide(path);
+    unsafe {
+        let handle = CreateFileW(
+            path.as_ptr(),
+            DELETE,
+            FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+            null(),
+            OPEN_EXISTING,
+            FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT,
+            null_mut(),
+        );
+        if handle == INVALID_HANDLE_VALUE {
+            return GetLastError() != ERROR_ACCESS_DENIED;
+        }
+        CloseHandle(handle);
+        true
+    }
+}
+
+/// Que las DLL salgan solo de System32, no de la carpeta de descargas donde suele estar el `.exe`.
+pub fn only_system_dlls() {
+    unsafe {
+        SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32);
+    }
 }
 
 /// Comillas como las entiende Windows: las barras solo se duplican antes de una comilla.

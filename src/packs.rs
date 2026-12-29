@@ -13,10 +13,10 @@ use serde::{Deserialize, Serialize};
 use crate::index::{Item, PackFile, safe_path};
 use crate::obs::State;
 use crate::ops::{self, Fail};
+use crate::settings::Settings;
 use crate::win;
 
 const RECORD: &str = "schnusky-pack.json";
-const SETTINGS: &str = "settings.json";
 /// El plugin de Exeldro que los dibuja.
 pub const ENGINE: &str = "obs-shaderfilter";
 pub const ENGINE_PAGE: &str = "https://github.com/exeldro/obs-shaderfilter/releases/latest";
@@ -33,18 +33,11 @@ struct Record {
     files: BTreeMap<String, String>,
 }
 
-#[derive(Serialize, Deserialize, Default)]
-struct Settings {
-    shaders: Option<PathBuf>,
-}
-
 impl Packs {
     pub fn find(custom: Option<&Path>) -> Packs {
-        let saved = || {
-            let text = fs::read_to_string(win::local_data().join(SETTINGS)).ok()?;
-            serde_json::from_str::<Settings>(&text).ok()?.shaders
-        };
-        let dir = custom.map(Path::to_path_buf).or_else(saved);
+        let dir = custom
+            .map(Path::to_path_buf)
+            .or_else(|| Settings::load().shaders);
         Packs {
             dir: dir.unwrap_or_else(default_dir),
         }
@@ -52,14 +45,8 @@ impl Packs {
 
     /// Usa `dir` desde ahora y la próxima vez. Lo ya instalado se queda donde está: OBS lo busca ahí.
     pub fn choose(&mut self, dir: PathBuf) {
-        let settings = Settings {
-            shaders: Some(dir.clone()),
-        };
+        Settings::change(|s| s.shaders = Some(dir.clone()));
         self.dir = dir;
-        let to = win::local_data();
-        if let Ok(text) = serde_json::to_string_pretty(&settings) {
-            let _ = fs::create_dir_all(&to).and_then(|()| fs::write(to.join(SETTINGS), text));
-        }
     }
 
     pub fn folder(&self, id: &str) -> PathBuf {

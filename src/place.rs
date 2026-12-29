@@ -3,7 +3,6 @@
 use crate::i18n::Lang;
 use crate::index::{Content, Item};
 use crate::obs::{Obs, State};
-use crate::ops::{self, Fail};
 use crate::packs::{ENGINE, Packs};
 
 #[derive(Clone)]
@@ -20,9 +19,15 @@ impl Places {
         }
     }
 
+    pub fn needs_admin(&self, item: &Item) -> bool {
+        item.is_plugin() && self.obs.needs_admin(&item.id)
+    }
+
     pub fn can_install(&self, item: &Item, state: &State) -> bool {
-        matches!(state, State::Missing | State::Unknown | State::Outdated(_))
-            && self.needs(item, Lang::En).is_none()
+        matches!(
+            state,
+            State::Missing | State::Unknown | State::Outdated(_) | State::Legacy | State::Double(_)
+        ) && self.needs(item, Lang::En).is_none()
             && (self.obs.dir.is_some() || !item.is_plugin())
     }
 
@@ -39,32 +44,6 @@ impl Places {
     /// Los shaders se pueden instalar antes, pero sin este plugin OBS no los dibuja.
     pub fn lacks_engine(&self, item: &Item) -> bool {
         !item.is_plugin() && !self.obs.has(ENGINE)
-    }
-
-    /// Devuelve los archivos cambiados por la persona que se guardaron con otro nombre.
-    pub fn install(
-        &self,
-        item: &Item,
-        l: Lang,
-        progress: impl FnMut(u64),
-    ) -> Result<Vec<String>, Fail> {
-        match &item.content {
-            Content::Plugin { zip, .. } => {
-                ops::install(&self.obs, item, zip, progress).map(|()| Vec::new())
-            }
-            Content::Shaders { files } => {
-                self.packs
-                    .install(item, files, l.t("mio", "mine"), progress)
-            }
-        }
-    }
-
-    /// Devuelve los archivos cambiados por la persona que se quedaron en su lugar.
-    pub fn remove(&self, item: &Item) -> Result<Vec<String>, Fail> {
-        match item.content {
-            Content::Plugin { .. } => ops::remove(&self.obs, item).map(|()| Vec::new()),
-            Content::Shaders { .. } => self.packs.remove(&item.id),
-        }
     }
 }
 

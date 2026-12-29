@@ -1,13 +1,17 @@
 //! Lo mismo que la ventana, para la consola y las pruebas.
 
+use std::cell::RefCell;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
 use crate::i18n::Lang;
 use crate::index::{self, Index, Item};
+use crate::job::{self, Act, Step};
 use crate::obs::{Obs, State};
+use crate::ops::{self, Fail};
 use crate::packs::Packs;
 use crate::place::{Places, done_text};
+use crate::settings::Settings;
 
 pub const HELP: &str = "\
 schnusky-installer                       abre la ventana / opens the window
@@ -18,7 +22,6 @@ schnusky-installer --remove a,b          quita, con respaldo / removes, keeping 
   --obs CARPETA     un OBS portátil / a portable OBS
   --shaders CARPETA dónde van los shaders / where the shaders go
   --index ARCHIVO   otra lista / another list
-  --select a,b      los deja marcados en la ventana / ticks them in the window
   --lang es|en";
 
 #[derive(Default)]
@@ -26,7 +29,8 @@ pub struct Args {
     pub list: bool,
     pub install: Vec<String>,
     pub remove: Vec<String>,
-    pub select: Option<Vec<String>>,
+    /// Solo lo usa la ventana, para la parte que corre como administrador.
+    pub clear: Vec<String>,
     pub obs: Option<PathBuf>,
     pub shaders: Option<PathBuf>,
     pub index: Option<PathBuf>,
@@ -36,11 +40,17 @@ pub struct Args {
 
 impl Args {
     pub fn is_console(&self) -> bool {
-        self.list || self.help || !self.install.is_empty() || !self.remove.is_empty()
+        self.list
+            || self.help
+            || [&self.install, &self.remove, &self.clear]
+                .iter()
+                .any(|ids| !ids.is_empty())
     }
 
     pub fn lang(&self) -> Lang {
-        self.lang.unwrap_or_else(Lang::system)
+        self.lang
+            .or_else(|| Settings::load().lang)
+            .unwrap_or_else(Lang::system)
     }
 
     /// La lista de `--index` o la que trae el programa.
@@ -78,7 +88,7 @@ pub fn parse(args: impl Iterator<Item = String>) -> Result<Args, String> {
             "--help" | "-h" => out.help = true,
             "--install" => out.install = ids(value()?),
             "--remove" => out.remove = ids(value()?),
-            "--select" => out.select = Some(ids(value()?)),
+            "--clear" => out.clear = ids(value()?),
             "--obs" => out.obs = Some(value()?.into()),
             "--shaders" => out.shaders = Some(value()?.into()),
             "--index" => out.index = Some(value()?.into()),
@@ -110,6 +120,9 @@ pub fn run(args: &Args) -> ExitCode {
     };
     if args.list {
         return list(&index, &places, l);
+    }
+    if !args.clear.is_empty() {
+        return clear(&index, &places, &args.clear);
     }
     let mut failed = false;
     for (ids, install) in [(&args.remove, false), (&args.install, true)] {
@@ -145,37 +158,51 @@ fn load(args: &Args) -> Result<Index, String> {
     Ok(index::fetch(&index.generated).unwrap_or(index))
 }
 
-fn act(places: &Places, item: &Item, install: bool, l: Lang) -> Result<String, String> {
-    let state = places.state(item);
-    if !install {
-        if !state.installed() {
-            return Err(l.t("no está instalado", "not installed").into());
+/// Intenta todos y devuelve el código del primer fallo.
+fn clear(index: &Index, places: &Places, ids: &[String]) -> ExitCode {
+    let mut code = 0;
+    for item in index.items.iter().filter(|i| i.is_plugin()) {
+        if ids.contains(&item.id)
+            && let Err(e) = ops::clear(&places.obs, &item.id)
+            && code == 0
+        {
+            code = e.code();
         }
-        let kept = places.remove(item).map_err(|e| e.text(l))?;
-        return Ok(done_text(false, &kept, l));
     }
-    if let State::Current(_) | State::Newer(_) = state {
-        return Ok(l.t("ya está al día", "already up to date").into());
-    }
-    if state == State::Legacy {
-        return Err(legacy_text(l).into());
-    }
-    if let Some(text) = places.needs(item, l) {
-        return Err(text);
-    }
-    let kept = places.install(item, l, |_| {}).map_err(|e| e.text(l))?;
-    let mut text = format!("{} {}", item.version, done_text(true, &kept, l));
-    if places.lacks_engine(item) {
-        text += &format!(". {}", engine_text(l));
-    }
-    Ok(text)
+    ExitCode::from(code)
 }
 
-pub fn legacy_text(l: Lang) -> &'static str {
-    l.t(
-        "Hay una copia vieja en la carpeta de OBS. Quítala antes de instalar esta",
-        "There is an old copy in the OBS folder. Remove it before installing this one",
-    )
+fn act(places: &Places, item: &Item, install: bool, l: Lang) -> Result<String, String> {
+    let state = places.state(item);
+    let act = if install { Act::Install } else { Act::Remove };
+    if !install && !state.installed() {
+        return Err(l.t("no está instalado", "not installed").into());
+    }
+    if install {
+        if let State::Current(_) | State::Newer(_) = state {
+            return Ok(l.t("ya está al día", "already up to date").into());
+        }
+        if let Some(text) = places.needs(item, l) {
+            return Err(text);
+        }
+    }
+    let result = RefCell::new(Err(Fail::Denied));
+    let items = std::slice::from_ref(item);
+    // En la consola no se pide permiso: quien lo necesite abre una como administrador
+    job::run(places, act, items, l, |_| None, &|step| {
+        if let Step::Done(_, r) = step {
+            *result.borrow_mut() = r;
+        }
+    });
+    let kept = result.into_inner().map_err(|e| e.text(l))?;
+    let mut text = done_text(install, &kept, l);
+    if install {
+        text = format!("{} {text}", item.version);
+        if places.lacks_engine(item) {
+            text += &format!(". {}", engine_text(l));
+        }
+    }
+    Ok(text)
 }
 
 pub fn engine_text(l: Lang) -> &'static str {
@@ -200,6 +227,7 @@ fn list(index: &Index, places: &Places, l: Lang) -> ExitCode {
             State::Current(v) => ("=", v),
             State::Newer(v) => ("+", v),
             State::Legacy => ("!", l.t("copia vieja", "old copy").into()),
+            State::Double(_) => ("!", l.t("dos copias", "two copies").into()),
         };
         println!("{mark} {:26}{:12}{}", item.id, have, item.version);
     }

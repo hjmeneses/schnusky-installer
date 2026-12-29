@@ -24,8 +24,10 @@ pub enum State {
     Current(String),
     /// Más nueva que la publicada: una versión de prueba.
     Newer(String),
-    /// Hay una copia en Archivos de programa: OBS cargaría dos.
+    /// Solo hay una copia en la carpeta de OBS, donde se instalaban antes.
     Legacy,
+    /// Está en los dos lugares, y OBS puede cargar la vieja.
+    Double(String),
 }
 
 impl State {
@@ -38,7 +40,7 @@ impl State {
     }
 
     pub fn installed(&self) -> bool {
-        !matches!(self, State::Missing | State::Legacy)
+        *self != State::Missing
     }
 }
 
@@ -98,32 +100,30 @@ impl Obs {
         folder.join(&dll).is_file() || folder.join("bin\\64bit").join(&dll).is_file()
     }
 
-    /// Si la copia está en la carpeta de OBS, donde se instalaban antes.
-    fn legacy_has(&self, module: &str) -> bool {
-        self.dir.as_ref().is_some_and(|d| {
-            d.join("obs-plugins\\64bit")
-                .join(format!("{module}.dll"))
-                .is_file()
-        })
+    /// La DLL de una copia en la carpeta de OBS, donde se instalaban antes.
+    pub fn legacy(&self, module: &str) -> Option<PathBuf> {
+        let folder = self.dir.as_ref()?.join("obs-plugins\\64bit");
+        Some(folder.join(format!("{module}.dll"))).filter(|dll| dll.is_file())
+    }
+
+    /// Si para cambiar o quitar ese plugin hace falta un administrador.
+    pub fn needs_admin(&self, module: &str) -> bool {
+        let folder = self.plugins.join(module);
+        !win::deletable(&folder) || self.legacy(module).is_some_and(|dll| !win::deletable(&dll))
     }
 
     pub fn has(&self, module: &str) -> bool {
-        self.folder_has(module) || self.legacy_has(module)
+        self.folder_has(module) || self.legacy(module).is_some()
     }
 
     pub fn state(&self, id: &str, latest: &str) -> State {
-        if !self.folder_has(id) {
-            return if self.legacy_has(id) {
-                State::Legacy
-            } else {
-                State::Missing
-            };
+        let have = installed_version(&self.plugins.join(id));
+        match (self.folder_has(id), self.legacy(id).is_some()) {
+            (false, false) => State::Missing,
+            (false, true) => State::Legacy,
+            (true, true) => State::Double(have.unwrap_or_else(|| "?".into())),
+            (true, false) => have.map_or(State::Unknown, |have| State::compare(have, latest)),
         }
-        let folder = self.plugins.join(id);
-        let Some(have) = installed_version(&folder) else {
-            return State::Unknown;
-        };
-        State::compare(have, latest)
     }
 }
 
@@ -149,5 +149,33 @@ mod tests {
         let p = Path::new("F:\\OBS\\bin\\64bit\\obs64.exe");
         assert!(inside(p, Path::new("f:/obs/")));
         assert!(!inside(p, Path::new("F:\\OB")));
+    }
+
+    #[test]
+    fn tells_where_each_copy_is() {
+        let dir = std::env::temp_dir().join(format!("schnusky-obs-{}", std::process::id()));
+        let obs = Obs {
+            dir: Some(dir.clone()),
+            version: None,
+            plugins: dir.join("plugins"),
+            portable: true,
+        };
+        let put = |path: &str, text: &str| {
+            let path = dir.join(path);
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(path, text).unwrap();
+        };
+        let state = || obs.state("demo", "1.1");
+        assert_eq!(state(), State::Missing);
+        put("obs-plugins/64bit/demo.dll", "");
+        assert_eq!(state(), State::Legacy);
+        put("plugins/demo/demo.dll", "");
+        assert_eq!(state(), State::Double("?".into()));
+        fs::remove_file(obs.legacy("demo").unwrap()).unwrap();
+        assert_eq!(state(), State::Unknown);
+        put("plugins/demo/data/manifest.json", r#"{"version": "1.0"}"#);
+        assert_eq!(state(), State::Outdated("1.0".into()));
+        assert!(!obs.needs_admin("demo"));
+        fs::remove_dir_all(dir).unwrap();
     }
 }

@@ -2,7 +2,7 @@
 
 Un `.exe` chico que instala, actualiza y quita **nuestros** plugins y shaders de OBS desde una sola ventana.
 
-Estado: 2026-12-29. Hitos 1 y 2 programados y probados en un OBS portátil; aún no se publica.
+Estado: 2026-12-29. Hitos 1, 2 y 3 programados y probados; falta publicar la 0.1.0.
 
 ## 1. Para qué
 
@@ -37,8 +37,9 @@ Estado: 2026-12-29. Hitos 1 y 2 programados y probados en un OBS portátil; aún
 
 - Al abrir, lo que tiene actualización sale marcado. Lo que no tienes sale sin marcar.
 - **Marcar todo** para quien quiera el paquete completo (33 MB los 21 plugins).
-- Cada renglón se abre y muestra una descripción, una captura y las notas de la versión.
-- Español e inglés, según el idioma de Windows.
+- Cada renglón muestra su descripción. La versión es un enlace a su página, con las notas y las capturas.
+- Español e inglés, según el idioma de Windows, con un botón para cambiarlo.
+- Si hay una versión nueva del instalador, lo avisa arriba con un enlace.
 
 ## 4. De dónde salen los datos
 
@@ -100,9 +101,9 @@ Revisado el 2026-12-29: los 21 zip de Windows traen una sola carpeta, `<módulo>
 | Quitar | La carpeta se mueve al respaldo; no se borra. La configuración del plugin se queda |
 
 - **Respaldos:** `%LOCALAPPDATA%\Schnusky Installer\backups\<módulo>\<versión>`, los 2 últimos de cada uno.
-- **Permiso de administrador:** normalmente no hace falta, porque Windows deja crear carpetas ahí. Solo se pide si la carpeta del plugin la puso un administrador.
+- **Permiso de administrador:** normalmente no hace falta, porque Windows deja crear carpetas ahí. Solo se pide si la carpeta del plugin la puso un administrador, o si hay una copia vieja en Archivos de programa. Se pide una vez para todos, después de bajar y comprobar todo.
 - **OBS viejo:** si es menor que `minObs`, el renglón dice qué versión pide y no deja instalar. Hoy casi todos piden OBS 33.0.2 o más nuevo.
-- **Copia vieja en Archivos de programa:** si existe `obs-plugins\64bit\<módulo>.dll`, OBS cargaría dos. Se avisa y no se instala encima; el Plugin Manager ya sabe arreglarlo.
+- **Copia vieja en Archivos de programa:** si existe `obs-plugins\64bit\<módulo>.dll`, OBS podría cargar esa. Se avisa, y al actualizar se respalda, se quita y queda solo la nueva.
 
 ## 6. Shaders
 
@@ -129,7 +130,9 @@ Cinco packs: Loving Spies, Retro TV, Modern TV, Liquid Glass y KR36.
 - Solo HTTPS, y solo a GitHub.
 - Nada se instala sin que coincida su SHA-256.
 - Nunca ejecuta lo que descarga.
-- Si pide permiso de administrador, la parte con permiso vuelve a comprobar las sumas y solo escribe en la carpeta de plugins.
+- Con permiso de administrador corre solo un paso, sin ventana: sacar las carpetas de **nuestros** plugins que el usuario no puede mover. No baja ni instala nada. Lo nuevo se pone después con permisos normales, así que ese plugin ya no lo vuelve a pedir.
+- El `.exe` carga las DLL de Windows solo de `System32`, porque suele correr desde Descargas.
+- GitHub compila el `.exe` publicado y firma de dónde salió (`gh attestation verify`).
 - Sin firma digital, Windows mostrará el aviso de SmartScreen. Se publica la suma del `.exe`, y para el hito 3 se revisa winget y la firma gratuita para código abierto (SignPath Foundation).
 
 **Límite conocido:** la suma viene del mismo GitHub que el zip. Protege contra descargas dañadas, no contra una cuenta robada.

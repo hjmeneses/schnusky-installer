@@ -1,7 +1,7 @@
 //! La ventana.
 
 use std::collections::BTreeSet;
-use std::sync::mpsc::{Receiver, channel};
+use std::sync::mpsc::{Receiver, TryRecvError, channel};
 use std::time::{Duration, Instant};
 
 use eframe::egui::{
@@ -9,13 +9,15 @@ use eframe::egui::{
     Frame, Layout, Margin, ProgressBar, RichText, ScrollArea, Stroke, Vec2,
 };
 
-use crate::cli::{Args, engine_text, legacy_text};
+use crate::cli::{Args, engine_text};
 use crate::i18n::Lang;
 use crate::index::{self, Index, Item};
+use crate::job::{self, Act, Step};
 use crate::obs::State;
-use crate::ops::{self, Fail};
+use crate::ops;
 use crate::packs::{ENGINE, ENGINE_PAGE};
 use crate::place::{Places, done_text};
+use crate::settings::Settings;
 use crate::win;
 
 const BG: Color32 = Color32::from_rgb(0x17, 0x18, 0x1c);
@@ -41,25 +43,12 @@ const GROUPS: [(&str, &str, &str); 6] = [
     (SHADERS, "Shaders", "Shaders"),
 ];
 
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Act {
-    Install,
-    Remove,
-}
-
-enum Msg {
-    Bytes(String, u64),
-    /// Con los archivos de la persona que se conservaron.
-    Done(String, Act, Result<Vec<String>, Fail>),
-    End,
-}
-
 struct Job {
-    rx: Receiver<Msg>,
+    /// Se cierra cuando ya no hay más que hacer.
+    rx: Receiver<Step>,
     act: Act,
-    total: usize,
-    done: usize,
-    current: Option<(String, u64)>,
+    total: u64,
+    now: Step,
 }
 
 struct App {
@@ -79,7 +68,8 @@ struct App {
     polled: Instant,
     /// Por plugin, en qué quedó la última acción.
     results: Vec<(String, Result<String, String>)>,
-    denied: bool,
+    /// Los que Windows no dejará cambiar sin un administrador.
+    admin: BTreeSet<String>,
 }
 
 pub fn run(args: Args) -> Result<(), String> {
@@ -230,7 +220,7 @@ impl App {
             confirm_remove: false,
             polled: Instant::now(),
             results: Vec::new(),
-            denied: false,
+            admin: BTreeSet::new(),
         };
         app.read_states();
         app.tick_first();
@@ -244,18 +234,22 @@ impl App {
             .iter()
             .map(|i| self.places.state(i))
             .collect();
+        self.admin = self
+            .index
+            .items
+            .iter()
+            .filter(|i| self.places.needs_admin(i))
+            .map(|i| i.id.clone())
+            .collect();
     }
 
-    /// Al abrir: lo que se pidió con --select o, si no, lo que tiene actualización.
+    /// Al abrir, sale marcado lo que hay que actualizar o arreglar.
     fn tick_first(&mut self) {
-        self.ticked = match &self.args.select {
-            Some(ids) => ids.iter().cloned().collect(),
-            None => self
-                .rows()
-                .filter(|(_, s)| matches!(s, State::Outdated(_) | State::Unknown))
-                .map(|(i, _)| i.id.clone())
-                .collect(),
-        };
+        self.ticked = self
+            .rows()
+            .filter(|(i, s)| **s != State::Missing && self.places.can_install(i, s))
+            .map(|(i, _)| i.id.clone())
+            .collect();
     }
 
     fn rows(&self) -> impl Iterator<Item = (&Item, &State)> {
@@ -276,7 +270,6 @@ impl App {
 
     fn ask(&mut self, act: Act, ctx: &egui::Context) {
         self.confirm_remove = false;
-        self.denied = false;
         self.open = self.places.obs.running();
         // Los shaders se cambian con OBS abierto; las DLL no
         if self.open && self.chosen(act).iter().any(Item::is_plugin) {
@@ -297,61 +290,52 @@ impl App {
         self.job = Some(Job {
             rx,
             act,
-            total: items.len(),
-            done: 0,
-            current: None,
+            total: items.iter().map(Item::size).sum(),
+            now: Step::Placing,
         });
         let places = self.places.clone();
         let lang = self.lang;
         let ctx = ctx.clone();
+        let window = win::active_window();
+        let custom = self.args.obs.clone();
         std::thread::spawn(move || {
-            for item in items {
-                let _ = tx.send(Msg::Bytes(item.id.clone(), 0));
+            let elevate = |ids: &[&str]| {
+                let mut args = vec!["--clear".to_string(), ids.join(",")];
+                if let Some(dir) = custom {
+                    args.extend(["--obs".into(), dir.display().to_string()]);
+                }
+                win::run_as_admin(&args, window)
+            };
+            job::run(&places, act, &items, lang, elevate, &|step| {
+                let _ = tx.send(step);
                 ctx.request_repaint();
-                let result = match act {
-                    Act::Remove => places.remove(&item),
-                    Act::Install => places.install(&item, lang, |bytes| {
-                        let _ = tx.send(Msg::Bytes(item.id.clone(), bytes));
-                        ctx.request_repaint();
-                    }),
-                };
-                let _ = tx.send(Msg::Done(item.id, act, result));
-            }
-            let _ = tx.send(Msg::End);
+            });
+            drop(tx);
             ctx.request_repaint();
         });
     }
 
     fn receive(&mut self) {
         let Some(job) = &mut self.job else { return };
-        let l = self.lang;
-        let mut end = false;
         let mut changed = false;
-        loop {
+        let end = loop {
             match job.rx.try_recv() {
-                Ok(Msg::Bytes(id, bytes)) => job.current = Some((id, bytes)),
-                Ok(Msg::Done(id, act, result)) => {
-                    job.done += 1;
+                Ok(Step::Done(id, result)) => {
                     changed = true;
                     let shown = match result {
                         Ok(files) => {
                             self.ticked.remove(&id);
-                            Ok(done_text(act == Act::Install, &files, l))
+                            Ok(done_text(job.act == Act::Install, &files, self.lang))
                         }
-                        Err(e) => {
-                            self.denied |= matches!(e, Fail::Denied);
-                            Err(e.text(l))
-                        }
+                        Err(e) => Err(e.text(self.lang)),
                     };
                     self.results.push((id, shown));
                 }
-                Ok(Msg::End) | Err(std::sync::mpsc::TryRecvError::Disconnected) => {
-                    end = true;
-                    break;
-                }
-                Err(std::sync::mpsc::TryRecvError::Empty) => break,
+                Ok(step) => job.now = step,
+                Err(TryRecvError::Empty) => break false,
+                Err(TryRecvError::Disconnected) => break true,
             }
-        }
+        };
         if end {
             self.job = None;
         }
@@ -406,8 +390,31 @@ impl App {
                 };
                 ui.label(RichText::new(text).color(color))
                     .on_hover_text(self.places.obs.plugins.display().to_string());
+                // Dice el otro idioma, en ese idioma
+                let other = Button::new(RichText::new(l.t("English", "Español")).size(13.0));
+                let idle = self.job.is_none();
+                if ui.add_enabled(idle, other.small()).clicked() {
+                    self.lang = l.other();
+                    self.results.clear();
+                    Settings::change(|s| s.lang = Some(self.lang));
+                }
             });
         });
+        if let Some(new) = self.index.installer.as_ref().filter(|i| i.is_newer()) {
+            ui.horizontal(|ui| {
+                ui.label(format!(
+                    "{} {}",
+                    l.t(
+                        "Hay una versión nueva de este instalador:",
+                        "There is a new version of this installer:"
+                    ),
+                    new.version
+                ));
+                if ui.link(l.t("Descargarla", "Download it")).clicked() {
+                    win::open(&new.page);
+                }
+            });
+        }
         ui.add_space(4.0);
         ui.horizontal_wrapped(|ui| {
             for (id, es, en) in GROUPS {
@@ -485,7 +492,22 @@ impl App {
                 ui.label(small(text, RED));
             }
             None if *state == State::Legacy => {
-                ui.label(small(legacy_text(l), RED));
+                ui.label(small(
+                    l.t(
+                        "Está en la carpeta de OBS, donde se instalaba antes. Al actualizar se cambia de lugar.",
+                        "It is in the OBS folder, where it used to be installed. Updating moves it.",
+                    ),
+                    AMBER,
+                ));
+            }
+            None if matches!(state, State::Double(_)) => {
+                ui.label(small(
+                    l.t(
+                        "Está dos veces y OBS puede cargar la vieja. Al actualizar queda solo la nueva.",
+                        "It is installed twice and OBS may load the old one. Updating leaves only the new one.",
+                    ),
+                    AMBER,
+                ));
             }
             None => {}
         }
@@ -585,7 +607,20 @@ impl App {
                     l.t("Versión de prueba", "Test build").into(),
                     DIM,
                 ),
-                State::Legacy => (new.clone(), l.t("Copia vieja", "Old copy").into(), RED),
+                State::Legacy => (
+                    format!("? → {new}"),
+                    l.t("Copia vieja", "Old copy").into(),
+                    AMBER,
+                ),
+                State::Double(v) => (
+                    if v == new {
+                        new.clone()
+                    } else {
+                        format!("{v} → {new}")
+                    },
+                    l.t("Dos copias", "Two copies").into(),
+                    AMBER,
+                ),
             };
             let link = egui::Label::new(RichText::new(top).size(14.0))
                 .selectable(false)
@@ -605,24 +640,35 @@ impl App {
         let ctx = ui.ctx().clone();
         let l = self.lang;
         if let Some(job) = &self.job {
-            let (name, part) = match &job.current {
-                None => (String::new(), 0.0),
-                Some((id, bytes)) => {
+            match &job.now {
+                Step::Download(id, bytes) if job.act == Act::Install => {
                     let item = self.index.items.iter().find(|i| i.id == *id);
-                    (
-                        item.map_or(id.clone(), |i| i.name.get(l).to_string()),
-                        item.map_or(0.0, |i| *bytes as f32 / i.size().max(1) as f32),
-                    )
+                    ui.label(format!(
+                        "{} {} · {} {} {}",
+                        l.t("Bajando", "Downloading"),
+                        item.map_or(id.as_str(), |i| i.name.get(l)),
+                        megabytes(*bytes),
+                        l.t("de", "of"),
+                        megabytes(job.total),
+                    ));
+                    let part = *bytes as f32 / job.total.max(1) as f32;
+                    ui.add(ProgressBar::new(part).fill(AMBER).desired_height(8.0));
                 }
-            };
-            let verb = match job.act {
-                Act::Install => l.t("Instalando", "Installing"),
-                Act::Remove => l.t("Quitando", "Removing"),
-            };
-            let n = (job.done + 1).min(job.total);
-            ui.label(format!("{verb} {name} · {n}/{}", job.total));
-            let all = (job.done as f32 + part.min(1.0)) / job.total as f32;
-            ui.add(ProgressBar::new(all).fill(AMBER).desired_height(8.0));
+                step => {
+                    let text = match (step, job.act) {
+                        (Step::Admin, _) => l.t(
+                            "Acepta el permiso que pide Windows para sacar la copia anterior",
+                            "Accept the Windows prompt to take the previous copy out",
+                        ),
+                        (_, Act::Install) => l.t("Instalando", "Installing"),
+                        (_, Act::Remove) => l.t("Quitando", "Removing"),
+                    };
+                    ui.horizontal(|ui| {
+                        ui.spinner();
+                        ui.label(bold(text, 15.0));
+                    });
+                }
+            }
             return;
         }
         if self.waiting.is_some() {
@@ -675,19 +721,16 @@ impl App {
             });
             return;
         }
-        if self.denied {
-            ui.horizontal(|ui| {
-                ui.label(l.t(
-                    "Algunas carpetas las creó un administrador.",
-                    "Some folders were created by an administrator.",
-                ));
-                if ui
-                    .button(l.t("Abrir como administrador", "Open as administrator"))
-                    .clicked()
-                {
-                    self.relaunch(&ctx);
-                }
-            });
+        let admin = |items: &[Item]| items.iter().any(|i| self.admin.contains(&i.id));
+        if admin(&install) || admin(&remove) {
+            ui.label(
+                RichText::new(l.t(
+                    "Windows pedirá permiso de administrador, porque parte de lo marcado se instaló con él.",
+                    "Windows will ask for administrator permission, because some of these were installed with it.",
+                ))
+                .color(DIM)
+                .size(13.5),
+            );
         }
         ui.horizontal(|ui| {
             let missing: Vec<String> = self
@@ -746,21 +789,6 @@ impl App {
                 }
             });
         });
-    }
-
-    fn relaunch(&mut self, ctx: &egui::Context) {
-        let mut args = Vec::new();
-        if let Some(dir) = &self.args.obs {
-            args.extend(["--obs".into(), dir.display().to_string()]);
-        }
-        // Explícita: otro usuario, el administrador, tendría otros Documentos
-        let shaders = self.places.packs.dir.display().to_string();
-        args.extend(["--shaders".into(), shaders]);
-        let ticked: Vec<&str> = self.ticked.iter().map(String::as_str).collect();
-        args.extend(["--select".into(), ticked.join(",")]);
-        if win::relaunch_as_admin(&args) {
-            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
-        }
     }
 }
 

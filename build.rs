@@ -27,6 +27,8 @@ const MANIFEST: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?
 fn main() -> std::io::Result<()> {
     println!("cargo::rerun-if-changed=build.rs");
     println!("cargo::rerun-if-changed=assets/icon.ico");
+    // Las DLL de Windows, solo de System32: el .exe suele correr desde Descargas, donde cualquiera deja una
+    println!("cargo::rustc-link-arg-bins=/DEPENDENTLOADFLAG:0x800");
     winresource::WindowsResource::new()
         .set_icon("assets/icon.ico")
         .set_manifest(MANIFEST)

@@ -19,6 +19,7 @@ import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CATALOG = "https://raw.githubusercontent.com/hjmeneses/schnusky-plugin-catalog/data/v1/catalog.json"
+SELF = "hjmeneses/schnusky-installer"
 RAW = "https://raw.githubusercontent.com"
 MIN_OBS = "33.0.2"  # para los que el catálogo aún no conoce
 
@@ -93,11 +94,19 @@ def main():
             item = before[item["id"]]
         result.append(item)
         print(f"{item['id']:26}{item['version']}")
-    if result == old["items"]:
+    index = {"schema": 1, "generated": "", "items": result}
+    # El programa avisa si hay una versión nueva de sí mismo
+    try:
+        release = api(f"repos/{SELF}/releases/latest")
+        index["installer"] = {"version": release["tag_name"].removeprefix("v"), "page": release["html_url"]}
+    except ValueError as e:
+        print(f"{SELF}: {e}")
+        if "installer" in old:
+            index["installer"] = old["installer"]
+    if index == old | {"generated": ""}:
         print("Sin cambios")
         return
-    now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    index = {"schema": 1, "generated": now, "items": result}
+    index["generated"] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     text = json.dumps(index, ensure_ascii=False, indent=2) + "\n"
     out.write_text(text, "utf8", newline="\n")
 

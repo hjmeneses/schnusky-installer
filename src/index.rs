@@ -17,7 +17,21 @@ const FILES: &str = "https://raw.githubusercontent.com/hjmeneses/";
 #[derive(Clone)]
 pub struct Index {
     pub generated: String,
+    /// La última versión publicada de este programa.
+    pub installer: Option<Installer>,
     pub items: Vec<Item>,
+}
+
+#[derive(Deserialize, Clone)]
+pub struct Installer {
+    pub version: String,
+    pub page: String,
+}
+
+impl Installer {
+    pub fn is_newer(&self) -> bool {
+        version(&self.version) > version(env!("CARGO_PKG_VERSION"))
+    }
 }
 
 #[derive(Deserialize, Clone)]
@@ -135,6 +149,7 @@ pub fn parse(text: &str) -> Result<Index, String> {
     struct Raw {
         schema: u32,
         generated: String,
+        installer: Option<Installer>,
         items: Vec<Value>,
     }
     let raw: Raw = serde_json::from_str(text).map_err(|e| e.to_string())?;
@@ -155,6 +170,7 @@ pub fn parse(text: &str) -> Result<Index, String> {
     }
     Ok(Index {
         generated: raw.generated,
+        installer: raw.installer.filter(|i| i.page.starts_with(RELEASES)),
         items,
     })
 }

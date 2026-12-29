@@ -5,11 +5,13 @@ mod cli;
 mod gui;
 mod i18n;
 mod index;
+mod job;
 mod net;
 mod obs;
 mod ops;
 mod packs;
 mod place;
+mod settings;
 mod win;
 
 use std::process::ExitCode;
@@ -23,6 +25,9 @@ fn main() -> ExitCode {
             return ExitCode::from(2);
         }
     };
+    if !args.clear.is_empty() {
+        win::only_system_dlls();
+    }
     if args.is_console() {
         win::attach_console();
         return cli::run(&args);

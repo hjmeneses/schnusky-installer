@@ -32,13 +32,32 @@ pub enum Fail {
 }
 
 impl Fail {
+    /// Para contarle a la ventana qué pasó en la parte que corre como administrador.
+    pub fn code(&self) -> u8 {
+        match self {
+            Fail::ObsOpen => 10,
+            Fail::Denied => 11,
+            Fail::Busy => 12,
+            _ => 13,
+        }
+    }
+
+    pub fn from_code(code: u32) -> Fail {
+        match code {
+            10 => Fail::ObsOpen,
+            11 => Fail::Denied,
+            12 => Fail::Busy,
+            code => Fail::Disk(format!("admin {code}")),
+        }
+    }
+
     pub fn text(&self, l: Lang) -> String {
         match self {
             Fail::ObsOpen => l.t("OBS está abierto", "OBS is open").into(),
             Fail::Denied => l
                 .t(
-                    "Windows no dejó cambiar la carpeta: hace falta permiso de administrador",
-                    "Windows did not allow changing the folder: administrator permission is needed",
+                    "Hace falta permiso de administrador",
+                    "Administrator permission is needed",
                 )
                 .into(),
             Fail::Busy => l
@@ -85,24 +104,44 @@ impl From<io::Error> for Fail {
     }
 }
 
-/// Baja, comprueba y pone el plugin. `progress` recibe los bytes descargados.
-pub fn install(
+/// Un plugin ya bajado, comprobado y descomprimido; solo falta ponerlo en su lugar.
+pub struct Staged {
+    id: String,
+    work: Work,
+}
+
+/// Baja y comprueba, sin tocar lo instalado. `progress` recibe los bytes descargados.
+pub fn stage(
     obs: &Obs,
     item: &Item,
     zip: &Download,
     progress: impl FnMut(u64),
-) -> Result<(), Fail> {
-    if obs.running() {
-        return Err(Fail::ObsOpen);
-    }
+) -> Result<Staged, Fail> {
     let zip = download(zip, progress)?;
     let work = Work::new(obs, &item.id)?;
     unpack(&zip, item, &work.new)?;
-    if obs.running() {
-        return Err(Fail::ObsOpen); // lo abrieron mientras bajaba
+    let id = item.id.clone();
+    Ok(Staged { id, work })
+}
+
+impl Staged {
+    pub fn place(&self, obs: &Obs) -> Result<(), Fail> {
+        check(obs, &self.id)?;
+        fs::create_dir_all(&obs.plugins)?;
+        swap(&obs.plugins.join(&self.id), &self.id, &self.work)?;
+        remove_legacy(obs, &self.id)
     }
-    fs::create_dir_all(&obs.plugins)?;
-    swap(&obs.plugins.join(&item.id), &item.id, &work)
+}
+
+/// Antes de tocar nada: OBS cerrado y permiso para todo.
+fn check(obs: &Obs, id: &str) -> Result<(), Fail> {
+    if obs.running() {
+        return Err(Fail::ObsOpen);
+    }
+    if obs.needs_admin(id) {
+        return Err(Fail::Denied);
+    }
+    Ok(())
 }
 
 /// Los bytes, solo si coinciden con el tamaño y la suma de la lista.
@@ -114,18 +153,81 @@ pub fn download(from: &Download, progress: impl FnMut(u64)) -> Result<Vec<u8>, F
     Ok(data)
 }
 
-/// Guarda el plugin en los respaldos y lo saca de OBS.
-pub fn remove(obs: &Obs, item: &Item) -> Result<(), Fail> {
-    if obs.running() {
-        return Err(Fail::ObsOpen);
+/// Guarda el plugin en los respaldos y lo saca de OBS, con todo y su copia vieja.
+pub fn remove(obs: &Obs, id: &str) -> Result<(), Fail> {
+    check(obs, id)?;
+    let target = obs.plugins.join(id);
+    if target.exists() {
+        let work = Work::new(obs, id)?;
+        back_up(&target, id)?;
+        set_aside(&target, &work.old)?;
     }
-    let target = obs.plugins.join(&item.id);
-    if !target.exists() {
+    remove_legacy(obs, id)
+}
+
+/// Respalda todo lo que haya de ese plugin. Leer no pide permiso de administrador.
+pub fn back_up_all(obs: &Obs, id: &str) -> Result<(), Fail> {
+    let target = obs.plugins.join(id);
+    if target.exists() {
+        back_up(&target, id)?;
+    }
+    back_up_legacy(obs, id)
+}
+
+/// Lo único que se hace con permiso de administrador: sacar un plugin que el usuario no puede mover. Ya
+/// está respaldado (`back_up_all`), y lo nuevo se pone después, sin ese permiso.
+pub fn clear(obs: &Obs, id: &str) -> Result<(), Fail> {
+    check(obs, id)?;
+    let target = obs.plugins.join(id);
+    if target.exists() {
+        let work = Work::new(obs, id)?;
+        set_aside(&target, &work.old)?;
+    }
+    delete_legacy(obs, id)
+}
+
+fn remove_legacy(obs: &Obs, id: &str) -> Result<(), Fail> {
+    back_up_legacy(obs, id)?;
+    delete_legacy(obs, id)
+}
+
+/// Los archivos de la copia que está en la carpeta de OBS, y su carpeta de datos.
+fn legacy_parts(obs: &Obs, id: &str) -> Option<(Vec<PathBuf>, PathBuf)> {
+    let dll = obs.legacy(id)?;
+    let data = obs.dir.as_ref()?.join("data\\obs-plugins").join(id);
+    let files = [dll.clone(), dll.with_extension("pdb")];
+    Some((files.into_iter().filter(|f| f.is_file()).collect(), data))
+}
+
+fn back_up_legacy(obs: &Obs, id: &str) -> Result<(), Fail> {
+    let Some((files, data)) = legacy_parts(obs, id) else {
         return Ok(());
+    };
+    save_backup(id, "obs-plugins", |to| {
+        fs::create_dir_all(to)?;
+        for file in &files {
+            fs::copy(file, to.join(file.file_name().unwrap_or_default()))?;
+        }
+        if data.is_dir() {
+            copy_dir(&data, &to.join("data"))?;
+        }
+        Ok(())
+    })?;
+    Ok(())
+}
+
+fn delete_legacy(obs: &Obs, id: &str) -> Result<(), Fail> {
+    let Some((files, data)) = legacy_parts(obs, id) else {
+        return Ok(());
+    };
+    // Primero la DLL: si no se puede, la copia queda entera
+    for file in files {
+        fs::remove_file(file)?;
     }
-    let work = Work::new(obs, &item.id)?;
-    back_up(&target, &item.id)?;
-    set_aside(&target, &work.old)
+    if data.is_dir() {
+        fs::remove_dir_all(data)?;
+    }
+    Ok(())
 }
 
 pub fn backups_dir() -> PathBuf {
@@ -144,7 +246,8 @@ impl Work {
     fn new(obs: &Obs, id: &str) -> Result<Work, Fail> {
         let base = obs.plugins.parent().unwrap_or(&obs.plugins);
         let root = base.join(format!("schnusky-installer-{}-{id}", std::process::id()));
-        fs::create_dir_all(&root)?;
+        fs::create_dir_all(base)?;
+        fs::create_dir(&root)?; // si ya existe no es de este programa: no se usa
         Ok(Work {
             new: root.join("new"),
             old: root.join("old"),
