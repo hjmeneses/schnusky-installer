@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-29T20:30:02Z",
+  "generated": "2026-12-30T19:56:33Z",
   "items": [
     {
       "id": "schnusky-fx",
@@ -475,14 +475,14 @@
         "en": "Inside OBS: keeps plugins from other authors up to date."
       },
       "repo": "hjmeneses/schnusky-plugin-manager",
-      "version": "0.3.1",
-      "date": "2026-12-27",
-      "page": "https://github.com/hjmeneses/schnusky-plugin-manager/releases/tag/0.3.1",
+      "version": "0.3.3",
+      "date": "2026-12-30",
+      "page": "https://github.com/hjmeneses/schnusky-plugin-manager/releases/tag/0.3.3",
       "minObs": "33.0.2",
       "zip": {
-        "url": "https://github.com/hjmeneses/schnusky-plugin-manager/releases/download/0.3.1/schnusky-plugin-manager-0.3.1-windows-x64.zip",
-        "size": 3039260,
-        "sha256": "ff09351b90409fd2d2817296cb5c8dd860af7d93d4381f2cb266fdea9e889f00"
+        "url": "https://github.com/hjmeneses/schnusky-plugin-manager/releases/download/0.3.3/schnusky-plugin-manager-0.3.3-windows-x64.zip",
+        "size": 3029174,
+        "sha256": "bbd5a1d77b2c4a8f2faceb7c1d6b99500826b6f3ee1e2b511743c80d4cac82ff"
       }
     },
     {
