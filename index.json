@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-30T19:56:33Z",
+  "generated": "2026-12-30T22:17:57Z",
   "items": [
     {
       "id": "schnusky-fx",
@@ -15,14 +15,14 @@
         "en": "Multi-pass effects: bokeh, halation, CRT television, digital rain, flying titles and wet floor."
       },
       "repo": "hjmeneses/schnusky-fx",
-      "version": "0.6.0",
-      "date": "2026-12-28",
-      "page": "https://github.com/hjmeneses/schnusky-fx/releases/tag/0.6.0",
+      "version": "0.6.1",
+      "date": "2026-12-30",
+      "page": "https://github.com/hjmeneses/schnusky-fx/releases/tag/0.6.1",
       "minObs": "33.0.2",
       "zip": {
-        "url": "https://github.com/hjmeneses/schnusky-fx/releases/download/0.6.0/schnusky-fx-0.6.0-windows-x64.zip",
-        "size": 294562,
-        "sha256": "b0cba43297cddef4dd0a035a8618e14e6c4b416740254d29525f2869386878a7"
+        "url": "https://github.com/hjmeneses/schnusky-fx/releases/download/0.6.1/schnusky-fx-0.6.1-windows-x64.zip",
+        "size": 297364,
+        "sha256": "478430c86dc15ec2d36f72303a1838e8a56c396b9f0ebdfd646a5f3d965166d8"
       }
     },
     {
@@ -38,14 +38,14 @@
         "en": "Turns any source into glass that refracts the scene underneath it."
       },
       "repo": "hjmeneses/live-glass",
-      "version": "0.4.0",
-      "date": "2026-12-27",
-      "page": "https://github.com/hjmeneses/live-glass/releases/tag/0.4.0",
+      "version": "0.4.1",
+      "date": "2026-12-30",
+      "page": "https://github.com/hjmeneses/live-glass/releases/tag/0.4.1",
       "minObs": "33.0.2",
       "zip": {
-        "url": "https://github.com/hjmeneses/live-glass/releases/download/0.4.0/live-glass-0.4.0-windows-x64.zip",
-        "size": 165389,
-        "sha256": "9664ae05204fce4e107a899f79c26d6fe32a1ff8be59015f0be8092edd42d36b"
+        "url": "https://github.com/hjmeneses/live-glass/releases/download/0.4.1/live-glass-0.4.1-windows-x64.zip",
+        "size": 170401,
+        "sha256": "b30f3f6975519455f9196615e8e192ea0e72d392793e1f7cbb77aa916aa5157e"
       }
     },
     {
@@ -61,14 +61,14 @@
         "en": "Anamorphic lens flares: blue streaks, ghosts and veiling glare."
       },
       "repo": "hjmeneses/jjanamorphic-lens",
-      "version": "0.1.3",
-      "date": "2026-12-28",
-      "page": "https://github.com/hjmeneses/jjanamorphic-lens/releases/tag/0.1.3",
+      "version": "0.1.4",
+      "date": "2026-12-30",
+      "page": "https://github.com/hjmeneses/jjanamorphic-lens/releases/tag/0.1.4",
       "minObs": "33.0.2",
       "zip": {
-        "url": "https://github.com/hjmeneses/jjanamorphic-lens/releases/download/0.1.3/jjanamorphic-lens-0.1.3-windows-x64.zip",
-        "size": 130651,
-        "sha256": "aade4ab05f0b07cd3f85de0d42dc102cd1376f3cb787b06db88783b077409541"
+        "url": "https://github.com/hjmeneses/jjanamorphic-lens/releases/download/0.1.4/jjanamorphic-lens-0.1.4-windows-x64.zip",
+        "size": 129649,
+        "sha256": "914a6cfd21a90b37c26f88ea26a7757079f12abade4797685458d9b6924c6960"
       }
     },
     {
@@ -84,14 +84,14 @@
         "en": "A line of light runs along the outlines of an image or text."
       },
       "repo": "hjmeneses/light-trace",
-      "version": "0.1.2",
-      "date": "2026-12-27",
-      "page": "https://github.com/hjmeneses/light-trace/releases/tag/0.1.2",
+      "version": "0.1.3",
+      "date": "2026-12-30",
+      "page": "https://github.com/hjmeneses/light-trace/releases/tag/0.1.3",
       "minObs": "33.0.2",
       "zip": {
-        "url": "https://github.com/hjmeneses/light-trace/releases/download/0.1.2/light-trace-0.1.2-windows-x64.zip",
-        "size": 151387,
-        "sha256": "fdd0870a06148e5e7a6af7f45aaddf69d7ee5cc5e873e77925ed94f9add712c4"
+        "url": "https://github.com/hjmeneses/light-trace/releases/download/0.1.3/light-trace-0.1.3-windows-x64.zip",
+        "size": 151480,
+        "sha256": "493736556ccc749c7fe04bc4c14d1440ff643f868b18ec5d88388d523ef6895e"
       }
     },
     {
@@ -107,14 +107,14 @@
         "en": "Rotates and moves a source in 3D. Based on Exeldro's 3D Effect."
       },
       "repo": "hjmeneses/obs-3d-effect",
-      "version": "2.1.0",
-      "date": "2026-12-24",
-      "page": "https://github.com/hjmeneses/obs-3d-effect/releases/tag/2.1.0",
+      "version": "2.1.1",
+      "date": "2026-12-30",
+      "page": "https://github.com/hjmeneses/obs-3d-effect/releases/tag/2.1.1",
       "minObs": "33.0.2",
       "zip": {
-        "url": "https://github.com/hjmeneses/obs-3d-effect/releases/download/2.1.0/3d-effect-2-2.1.0-windows-x64.zip",
-        "size": 125514,
-        "sha256": "257dff15fadf57e89c8a73e898800b26b3687a4e2f46ebcf1880707094d6bb81"
+        "url": "https://github.com/hjmeneses/obs-3d-effect/releases/download/2.1.1/3d-effect-2-2.1.1-windows-x64.zip",
+        "size": 125607,
+        "sha256": "329b0e36352de8e567bad4d62724847557cd1c2d9b2c81d82667f5edaf7f96d9"
       }
     },
     {
@@ -130,14 +130,14 @@
         "en": "A loupe that follows the mouse and magnifies the capture around the cursor."
       },
       "repo": "hjmeneses/schnusky-loupe",
-      "version": "0.2.1",
-      "date": "2026-12-28",
-      "page": "https://github.com/hjmeneses/schnusky-loupe/releases/tag/0.2.1",
+      "version": "0.2.2",
+      "date": "2026-12-30",
+      "page": "https://github.com/hjmeneses/schnusky-loupe/releases/tag/0.2.2",
       "minObs": "33.0.2",
       "zip": {
-        "url": "https://github.com/hjmeneses/schnusky-loupe/releases/download/0.2.1/schnusky-loupe-0.2.1-windows-x64.zip",
-        "size": 151695,
-        "sha256": "55c4bbf997a3558552b74c4293fe5a601bcdb1c07e6e356ea7ef28163895557c"
+        "url": "https://github.com/hjmeneses/schnusky-loupe/releases/download/0.2.2/schnusky-loupe-0.2.2-windows-x64.zip",
+        "size": 151125,
+        "sha256": "a69023210242d5bba561df4a081c7f34f24e1cbff8c5af94a7e945b52dfc5a45"
       }
     },
     {
@@ -153,14 +153,14 @@
         "en": "Computes live depth maps for the effects that use them."
       },
       "repo": "hjmeneses/schnusky-depth-engine",
-      "version": "0.1.1",
-      "date": "2026-12-28",
-      "page": "https://github.com/hjmeneses/schnusky-depth-engine/releases/tag/0.1.1",
+      "version": "0.1.2",
+      "date": "2026-12-30",
+      "page": "https://github.com/hjmeneses/schnusky-depth-engine/releases/tag/0.1.2",
       "minObs": "33.0.2",
       "zip": {
-        "url": "https://github.com/hjmeneses/schnusky-depth-engine/releases/download/0.1.1/schnusky-depth-engine-0.1.1-windows-x64.zip",
-        "size": 6033570,
-        "sha256": "606c1e9953687b480a4d02a21f312bf9a8b3571bba7c6984501c7615aa656491"
+        "url": "https://github.com/hjmeneses/schnusky-depth-engine/releases/download/0.1.2/schnusky-depth-engine-0.1.2-windows-x64.zip",
+        "size": 6034685,
+        "sha256": "841b7f45c2ba8b33020025388d65ca189e3ccbf2de515ebfe86d917e8cf585c8"
       }
     },
     {
@@ -176,14 +176,14 @@
         "en": "Animated titles written in Markdown, with a visual dock to edit them."
       },
       "repo": "hjmeneses/markdown-fx",
-      "version": "0.4.2",
-      "date": "2026-12-27",
-      "page": "https://github.com/hjmeneses/markdown-fx/releases/tag/0.4.2",
+      "version": "0.4.3",
+      "date": "2026-12-30",
+      "page": "https://github.com/hjmeneses/markdown-fx/releases/tag/0.4.3",
       "minObs": "33.0.2",
       "zip": {
-        "url": "https://github.com/hjmeneses/markdown-fx/releases/download/0.4.2/markdown-fx-0.4.2-windows-x64.zip",
-        "size": 5923803,
-        "sha256": "fdf8181a04bbec30c77a8a5e3e7514a5bc183d105ad2f0a18d34cc566490b40e"
+        "url": "https://github.com/hjmeneses/markdown-fx/releases/download/0.4.3/markdown-fx-0.4.3-windows-x64.zip",
+        "size": 5918634,
+        "sha256": "c86c798cff9e1afe292086379f05b5e0eaa0ae6fc864e460f014f3b289029142"
       }
     },
     {
@@ -199,14 +199,14 @@
         "en": "An 80s talking-car voice box driven by your microphone."
       },
       "repo": "hjmeneses/k2i-voicebox",
-      "version": "0.1.2",
-      "date": "2026-12-27",
-      "page": "https://github.com/hjmeneses/k2i-voicebox/releases/tag/0.1.2",
+      "version": "0.1.3",
+      "date": "2026-12-30",
+      "page": "https://github.com/hjmeneses/k2i-voicebox/releases/tag/0.1.3",
       "minObs": "33.0.2",
       "zip": {
-        "url": "https://github.com/hjmeneses/k2i-voicebox/releases/download/0.1.2/k2i-voicebox-0.1.2-windows-x64.zip",
-        "size": 123283,
-        "sha256": "13f18ab971d27e3e0103ea34b127ce577db2499670bb034f4103800621f3c19a"
+        "url": "https://github.com/hjmeneses/k2i-voicebox/releases/download/0.1.3/k2i-voicebox-0.1.3-windows-x64.zip",
+        "size": 125712,
+        "sha256": "0194943ec8550f2b7c1cac15436f227c2e4a32d4e211b85fb020e6047512e0c4"
       }
     },
     {
@@ -222,14 +222,14 @@
         "en": "The fire from the PlayStation port of DOOM, simulated in real time."
       },
       "repo": "hjmeneses/psx-fire",
-      "version": "0.1.1",
-      "date": "2026-12-27",
-      "page": "https://github.com/hjmeneses/psx-fire/releases/tag/0.1.1",
+      "version": "0.1.2",
+      "date": "2026-12-30",
+      "page": "https://github.com/hjmeneses/psx-fire/releases/tag/0.1.2",
       "minObs": "33.0.2",
       "zip": {
-        "url": "https://github.com/hjmeneses/psx-fire/releases/download/0.1.1/psx-fire-0.1.1-windows-x64.zip",
-        "size": 113694,
-        "sha256": "9dd302c5fab61e12297f93d88aedd92e8a4903265770f0b12ff1cc748ef28f34"
+        "url": "https://github.com/hjmeneses/psx-fire/releases/download/0.1.2/psx-fire-0.1.2-windows-x64.zip",
+        "size": 114670,
+        "sha256": "35f475c691d6209a9c1ebfb1f17dfc090e516fd0040ef84b3de30e65488ca4a5"
       }
     },
     {
@@ -245,14 +245,14 @@
         "en": "A rectangle with superellipse corners, smooth at any size."
       },
       "repo": "hjmeneses/schnusky-squircle",
-      "version": "0.1.2",
-      "date": "2026-12-28",
-      "page": "https://github.com/hjmeneses/schnusky-squircle/releases/tag/0.1.2",
+      "version": "0.1.3",
+      "date": "2026-12-30",
+      "page": "https://github.com/hjmeneses/schnusky-squircle/releases/tag/0.1.3",
       "minObs": "33.0.2",
       "zip": {
-        "url": "https://github.com/hjmeneses/schnusky-squircle/releases/download/0.1.2/squircle-0.1.2-windows-x64.zip",
-        "size": 105167,
-        "sha256": "82929217a7e49e45f4500da0df68da409ea5d633e156b8b5914310f0e1499c83"
+        "url": "https://github.com/hjmeneses/schnusky-squircle/releases/download/0.1.3/squircle-0.1.3-windows-x64.zip",
+        "size": 102828,
+        "sha256": "091d695cf5ade0968cdf9f01072a17acedf8e23e832be70e1e926724fc043466"
       }
     },
     {
@@ -268,14 +268,14 @@
         "en": "Draws SVG files at the exact size they are shown."
       },
       "repo": "hjmeneses/svg-vector",
-      "version": "0.1.2",
-      "date": "2026-12-28",
-      "page": "https://github.com/hjmeneses/svg-vector/releases/tag/0.1.2",
+      "version": "0.1.3",
+      "date": "2026-12-30",
+      "page": "https://github.com/hjmeneses/svg-vector/releases/tag/0.1.3",
       "minObs": "33.0.2",
       "zip": {
-        "url": "https://github.com/hjmeneses/svg-vector/releases/download/0.1.2/svg-vector-0.1.2-windows-x64.zip",
-        "size": 5642301,
-        "sha256": "e92d30cf6959c8b1b5cd16c4560f3868012a5513c4fca1a826358aa42a63a8da"
+        "url": "https://github.com/hjmeneses/svg-vector/releases/download/0.1.3/svg-vector-0.1.3-windows-x64.zip",
+        "size": 5626204,
+        "sha256": "3e2746147618a8a65b02cbbc9e1c7a18ef04e0d1bba6762f1dec6529a8781403"
       }
     },
     {
@@ -291,14 +291,14 @@
         "en": "JPEG XL images with HDR, wide gamut and transparency."
       },
       "repo": "hjmeneses/schnusky-jxl",
-      "version": "0.1.2",
-      "date": "2026-12-28",
-      "page": "https://github.com/hjmeneses/schnusky-jxl/releases/tag/0.1.2",
+      "version": "0.1.3",
+      "date": "2026-12-30",
+      "page": "https://github.com/hjmeneses/schnusky-jxl/releases/tag/0.1.3",
       "minObs": "33.0.2",
       "zip": {
-        "url": "https://github.com/hjmeneses/schnusky-jxl/releases/download/0.1.2/schnusky-jxl-0.1.2-windows-x64.zip",
-        "size": 3850769,
-        "sha256": "13eaff3e3bcc5c46668eb463b33ffb49a13a7fa7ac7611205de631d27d8f6829"
+        "url": "https://github.com/hjmeneses/schnusky-jxl/releases/download/0.1.3/schnusky-jxl-0.1.3-windows-x64.zip",
+        "size": 3853046,
+        "sha256": "ce1330e0b6db12adece1bcc272335253b1c620955aba07953399b3fd2704400d"
       }
     },
     {
@@ -314,14 +314,14 @@
         "en": "Animated APNG and WebP images, with transparency."
       },
       "repo": "hjmeneses/schnusky-animated-image",
-      "version": "0.1.0",
-      "date": "2026-12-27",
-      "page": "https://github.com/hjmeneses/schnusky-animated-image/releases/tag/0.1.0",
+      "version": "0.1.1",
+      "date": "2026-12-30",
+      "page": "https://github.com/hjmeneses/schnusky-animated-image/releases/tag/0.1.1",
       "minObs": "33.0.2",
       "zip": {
-        "url": "https://github.com/hjmeneses/schnusky-animated-image/releases/download/0.1.0/schnusky-animated-image-0.1.0-windows-x64.zip",
-        "size": 675170,
-        "sha256": "94fb6ce7364ab430c89a1bf834cf3a301a852591e9ae6d3c396e8de1c9c5ffb0"
+        "url": "https://github.com/hjmeneses/schnusky-animated-image/releases/download/0.1.1/schnusky-animated-image-0.1.1-windows-x64.zip",
+        "size": 675826,
+        "sha256": "51fb067842f42bb6de844b8e33e48903495f85cec6244416d5278b8b1be457db"
       }
     },
     {
@@ -337,14 +337,14 @@
         "en": "Adds depth to the voice while keeping it the same person."
       },
       "repo": "hjmeneses/schnusky-natural-pitch",
-      "version": "0.1.3",
-      "date": "2026-12-28",
-      "page": "https://github.com/hjmeneses/schnusky-natural-pitch/releases/tag/0.1.3",
+      "version": "0.1.4",
+      "date": "2026-12-30",
+      "page": "https://github.com/hjmeneses/schnusky-natural-pitch/releases/tag/0.1.4",
       "minObs": "33.0.2",
       "zip": {
-        "url": "https://github.com/hjmeneses/schnusky-natural-pitch/releases/download/0.1.3/schnusky-natural-pitch-0.1.3-windows-x64.zip",
-        "size": 1361958,
-        "sha256": "a7dcd4819c376a5330351d734194b004b8a2ad010ca128e8686db0ebc77cd0df"
+        "url": "https://github.com/hjmeneses/schnusky-natural-pitch/releases/download/0.1.4/schnusky-natural-pitch-0.1.4-windows-x64.zip",
+        "size": 1360060,
+        "sha256": "6b4256fc33778a3be6488b28d2183aeabed907b9ecef35fec515f183315d53c4"
       }
     },
     {
@@ -360,14 +360,14 @@
         "en": "Snaps singing to the notes of a scale, from the hard 90s sound to gentle."
       },
       "repo": "hjmeneses/schnusky-perfect-pitch",
-      "version": "0.1.1",
-      "date": "2026-12-28",
-      "page": "https://github.com/hjmeneses/schnusky-perfect-pitch/releases/tag/0.1.1",
+      "version": "0.1.2",
+      "date": "2026-12-30",
+      "page": "https://github.com/hjmeneses/schnusky-perfect-pitch/releases/tag/0.1.2",
       "minObs": "33.0.2",
       "zip": {
-        "url": "https://github.com/hjmeneses/schnusky-perfect-pitch/releases/download/0.1.1/schnusky-perfect-pitch-0.1.1-windows-x64.zip",
-        "size": 192577,
-        "sha256": "c2b9026f6567d588ab53ca3cdb52f11107c5eac26c35a4cb5b135573efb729d5"
+        "url": "https://github.com/hjmeneses/schnusky-perfect-pitch/releases/download/0.1.2/schnusky-perfect-pitch-0.1.2-windows-x64.zip",
+        "size": 188126,
+        "sha256": "6dee11ab154cc649a9f7457cd17a22b3af072317a1a26d7c31893f7749e7bec6"
       }
     },
     {
@@ -383,14 +383,14 @@
         "en": "A dock to turn on, play and adjust your effects."
       },
       "repo": "hjmeneses/shader-dock",
-      "version": "0.6.0",
-      "date": "2026-12-29",
-      "page": "https://github.com/hjmeneses/shader-dock/releases/tag/0.6.0",
+      "version": "0.6.1",
+      "date": "2026-12-30",
+      "page": "https://github.com/hjmeneses/shader-dock/releases/tag/0.6.1",
       "minObs": "33.0.2",
       "zip": {
-        "url": "https://github.com/hjmeneses/shader-dock/releases/download/0.6.0/shader-dock-0.6.0-windows-x64.zip",
-        "size": 1761953,
-        "sha256": "7e927133ba9d6ab6fd8d066065a7194f1cc052251ad07111921856f728e94a41"
+        "url": "https://github.com/hjmeneses/shader-dock/releases/download/0.6.1/shader-dock-0.6.1-windows-x64.zip",
+        "size": 1761669,
+        "sha256": "c720300832bbf3867733e09694d530ddd2c7676e01bd9eb69e15898d1970ade2"
       }
     },
     {
@@ -406,14 +406,14 @@
         "en": "Every scene and source as a tree, with search."
       },
       "repo": "hjmeneses/scene-explorer",
-      "version": "0.2.1",
-      "date": "2026-12-28",
-      "page": "https://github.com/hjmeneses/scene-explorer/releases/tag/0.2.1",
+      "version": "0.2.2",
+      "date": "2026-12-30",
+      "page": "https://github.com/hjmeneses/scene-explorer/releases/tag/0.2.2",
       "minObs": "33.0.2",
       "zip": {
-        "url": "https://github.com/hjmeneses/scene-explorer/releases/download/0.2.1/scene-explorer-0.2.1-windows-x64.zip",
-        "size": 965540,
-        "sha256": "eda565c415a401391eace4a9e2f312bc40e2bb1d1ef95f4cbbcb265963a45e62"
+        "url": "https://github.com/hjmeneses/scene-explorer/releases/download/0.2.2/scene-explorer-0.2.2-windows-x64.zip",
+        "size": 963629,
+        "sha256": "4a2686879dbd4cdeb4de6001475e9ae548baafa0baa228415a64f0f8b052b15b"
       }
     },
     {
@@ -475,14 +475,14 @@
         "en": "Inside OBS: keeps plugins from other authors up to date."
       },
       "repo": "hjmeneses/schnusky-plugin-manager",
-      "version": "0.3.3",
+      "version": "0.3.4",
       "date": "2026-12-30",
-      "page": "https://github.com/hjmeneses/schnusky-plugin-manager/releases/tag/0.3.3",
+      "page": "https://github.com/hjmeneses/schnusky-plugin-manager/releases/tag/0.3.4",
       "minObs": "33.0.2",
       "zip": {
-        "url": "https://github.com/hjmeneses/schnusky-plugin-manager/releases/download/0.3.3/schnusky-plugin-manager-0.3.3-windows-x64.zip",
-        "size": 3029174,
-        "sha256": "bbd5a1d77b2c4a8f2faceb7c1d6b99500826b6f3ee1e2b511743c80d4cac82ff"
+        "url": "https://github.com/hjmeneses/schnusky-plugin-manager/releases/download/0.3.4/schnusky-plugin-manager-0.3.4-windows-x64.zip",
+        "size": 3075904,
+        "sha256": "bd74c2e241e482e146e7f93e6e91d35cdd78dffd8cbc4e0a08999dd88497adcc"
       }
     },
     {
@@ -692,85 +692,85 @@
         "en": "Digital glitches, a light trace, a black hole, a spreading fungus and digital rain."
       },
       "repo": "hjmeneses/schnusky-modern-tv",
-      "version": "1.4",
-      "date": "2026-12-01",
-      "page": "https://github.com/hjmeneses/schnusky-modern-tv/releases/tag/v1.4",
+      "version": "1.4.1",
+      "date": "2026-12-30",
+      "page": "https://github.com/hjmeneses/schnusky-modern-tv/releases/tag/v1.4.1",
       "files": [
         {
           "path": "LICENSE",
-          "url": "https://raw.githubusercontent.com/hjmeneses/schnusky-modern-tv/9021345fc7dc94ed15bf65b66700f6ae0510b311/LICENSE",
+          "url": "https://raw.githubusercontent.com/hjmeneses/schnusky-modern-tv/83335e4a5d73bd3441badb1e89f10607d7d17762/LICENSE",
           "size": 1088,
           "sha256": "be53098edca844ce1b462bd39ae2d058d3a2e617d5653057b0a506ffae01e5f5"
         },
         {
           "path": "en/digital-rain.shader",
-          "url": "https://raw.githubusercontent.com/hjmeneses/schnusky-modern-tv/9021345fc7dc94ed15bf65b66700f6ae0510b311/en/digital-rain.shader",
+          "url": "https://raw.githubusercontent.com/hjmeneses/schnusky-modern-tv/83335e4a5d73bd3441badb1e89f10607d7d17762/en/digital-rain.shader",
           "size": 49360,
           "sha256": "ae0b75e00b5606569e236b1dded5a029854be9dfeb49e7ddf359e60d65cba7a7"
         },
         {
           "path": "en/fungus-transition.shader",
-          "url": "https://raw.githubusercontent.com/hjmeneses/schnusky-modern-tv/9021345fc7dc94ed15bf65b66700f6ae0510b311/en/fungus-transition.shader",
+          "url": "https://raw.githubusercontent.com/hjmeneses/schnusky-modern-tv/83335e4a5d73bd3441badb1e89f10607d7d17762/en/fungus-transition.shader",
           "size": 13510,
           "sha256": "d59a559b774820de09144fe15173982a135320b6a2cc8671dd7a5f6e0225fde6"
         },
         {
           "path": "en/fungus.shader",
-          "url": "https://raw.githubusercontent.com/hjmeneses/schnusky-modern-tv/9021345fc7dc94ed15bf65b66700f6ae0510b311/en/fungus.shader",
+          "url": "https://raw.githubusercontent.com/hjmeneses/schnusky-modern-tv/83335e4a5d73bd3441badb1e89f10607d7d17762/en/fungus.shader",
           "size": 14380,
           "sha256": "7833186d5b9166024bef09754e67abd07ae5b4e6539f3c628a4cbc2550f13148"
         },
         {
           "path": "en/gargantua.shader",
-          "url": "https://raw.githubusercontent.com/hjmeneses/schnusky-modern-tv/9021345fc7dc94ed15bf65b66700f6ae0510b311/en/gargantua.shader",
+          "url": "https://raw.githubusercontent.com/hjmeneses/schnusky-modern-tv/83335e4a5d73bd3441badb1e89f10607d7d17762/en/gargantua.shader",
           "size": 19736,
           "sha256": "8d5954a5f1c69caaac8949c7e33cdfe94443148421768da906ef0adaf293f63f"
         },
         {
           "path": "en/glitch.shader",
-          "url": "https://raw.githubusercontent.com/hjmeneses/schnusky-modern-tv/9021345fc7dc94ed15bf65b66700f6ae0510b311/en/glitch.shader",
+          "url": "https://raw.githubusercontent.com/hjmeneses/schnusky-modern-tv/83335e4a5d73bd3441badb1e89f10607d7d17762/en/glitch.shader",
           "size": 10290,
           "sha256": "972e17ad8be394c203c4e36567e33ac53a87e9a0d32cee9975c90385449e15ed"
         },
         {
           "path": "en/light-trace.shader",
-          "url": "https://raw.githubusercontent.com/hjmeneses/schnusky-modern-tv/9021345fc7dc94ed15bf65b66700f6ae0510b311/en/light-trace.shader",
+          "url": "https://raw.githubusercontent.com/hjmeneses/schnusky-modern-tv/83335e4a5d73bd3441badb1e89f10607d7d17762/en/light-trace.shader",
           "size": 11911,
           "sha256": "49e59ad6662a7e37be9e9375c5a49eeb3cd7cbb1cbf82070372f9423e7d0d76b"
         },
         {
           "path": "gargantua.shader",
-          "url": "https://raw.githubusercontent.com/hjmeneses/schnusky-modern-tv/9021345fc7dc94ed15bf65b66700f6ae0510b311/gargantua.shader",
+          "url": "https://raw.githubusercontent.com/hjmeneses/schnusky-modern-tv/83335e4a5d73bd3441badb1e89f10607d7d17762/gargantua.shader",
           "size": 19897,
           "sha256": "b536e634e91ff34f863c641319232985d4ccc7776a25324ce879e300c04ccc71"
         },
         {
           "path": "glitch.shader",
-          "url": "https://raw.githubusercontent.com/hjmeneses/schnusky-modern-tv/9021345fc7dc94ed15bf65b66700f6ae0510b311/glitch.shader",
+          "url": "https://raw.githubusercontent.com/hjmeneses/schnusky-modern-tv/83335e4a5d73bd3441badb1e89f10607d7d17762/glitch.shader",
           "size": 10469,
           "sha256": "162b339ecb8608fdbe11b0405d54a6e62ee48bdf7022be0a5f7334066b5fe633"
         },
         {
           "path": "hongo-transicion.shader",
-          "url": "https://raw.githubusercontent.com/hjmeneses/schnusky-modern-tv/9021345fc7dc94ed15bf65b66700f6ae0510b311/hongo-transicion.shader",
+          "url": "https://raw.githubusercontent.com/hjmeneses/schnusky-modern-tv/83335e4a5d73bd3441badb1e89f10607d7d17762/hongo-transicion.shader",
           "size": 13559,
           "sha256": "28134de20b72ae1972ee36640dac4975cf405579d528a5d19bafb25d2e8f4414"
         },
         {
           "path": "hongo.shader",
-          "url": "https://raw.githubusercontent.com/hjmeneses/schnusky-modern-tv/9021345fc7dc94ed15bf65b66700f6ae0510b311/hongo.shader",
+          "url": "https://raw.githubusercontent.com/hjmeneses/schnusky-modern-tv/83335e4a5d73bd3441badb1e89f10607d7d17762/hongo.shader",
           "size": 14475,
           "sha256": "b1a487817ff7b99386abc7a31aefb13a672b2020b0236971148109f30f029644"
         },
         {
           "path": "lluvia-digital.shader",
-          "url": "https://raw.githubusercontent.com/hjmeneses/schnusky-modern-tv/9021345fc7dc94ed15bf65b66700f6ae0510b311/lluvia-digital.shader",
+          "url": "https://raw.githubusercontent.com/hjmeneses/schnusky-modern-tv/83335e4a5d73bd3441badb1e89f10607d7d17762/lluvia-digital.shader",
           "size": 49879,
           "sha256": "4596b748b387ebb2db3f425a8628747b207f7990b33108fd22a383d8d808205c"
         },
         {
           "path": "trazo-de-luz.shader",
-          "url": "https://raw.githubusercontent.com/hjmeneses/schnusky-modern-tv/9021345fc7dc94ed15bf65b66700f6ae0510b311/trazo-de-luz.shader",
+          "url": "https://raw.githubusercontent.com/hjmeneses/schnusky-modern-tv/83335e4a5d73bd3441badb1e89f10607d7d17762/trazo-de-luz.shader",
           "size": 12126,
           "sha256": "75a0376267ff9fcfc63c563660807706d0c7c8b88b749eccc55795412592d3d2"
         }
@@ -856,61 +856,61 @@
         "en": "Chrome titles that fly in from deep space with light streaks."
       },
       "repo": "hjmeneses/schnusky-kr36",
-      "version": "1.1",
-      "date": "2026-11-30",
-      "page": "https://github.com/hjmeneses/schnusky-kr36/releases/tag/v1.1",
+      "version": "1.1.1",
+      "date": "2026-12-30",
+      "page": "https://github.com/hjmeneses/schnusky-kr36/releases/tag/v1.1.1",
       "files": [
         {
           "path": "LICENSE",
-          "url": "https://raw.githubusercontent.com/hjmeneses/schnusky-kr36/4b89d16d417bdc91c7a45f97b3c8864093ca60fd/LICENSE",
+          "url": "https://raw.githubusercontent.com/hjmeneses/schnusky-kr36/266d92d12cc7fceb9f3f4085876d03a0c2e873b1/LICENSE",
           "size": 1088,
           "sha256": "be53098edca844ce1b462bd39ae2d058d3a2e617d5653057b0a506ffae01e5f5"
         },
         {
           "path": "en/flying-titles-hollow.shader",
-          "url": "https://raw.githubusercontent.com/hjmeneses/schnusky-kr36/4b89d16d417bdc91c7a45f97b3c8864093ca60fd/en/flying-titles-hollow.shader",
+          "url": "https://raw.githubusercontent.com/hjmeneses/schnusky-kr36/266d92d12cc7fceb9f3f4085876d03a0c2e873b1/en/flying-titles-hollow.shader",
           "size": 18441,
           "sha256": "36133728ac77b3220d25a3fba5e7cae79b77ee5e4e8185c8ce4221f72dca6ef7"
         },
         {
           "path": "en/flying-titles-r4.shader",
-          "url": "https://raw.githubusercontent.com/hjmeneses/schnusky-kr36/4b89d16d417bdc91c7a45f97b3c8864093ca60fd/en/flying-titles-r4.shader",
+          "url": "https://raw.githubusercontent.com/hjmeneses/schnusky-kr36/266d92d12cc7fceb9f3f4085876d03a0c2e873b1/en/flying-titles-r4.shader",
           "size": 18255,
           "sha256": "ec269ff8f43a886aecca22b2d76cbf3ae1441cb2e9f92cc8f121b65298eea234"
         },
         {
           "path": "en/flying-titles.shader",
-          "url": "https://raw.githubusercontent.com/hjmeneses/schnusky-kr36/4b89d16d417bdc91c7a45f97b3c8864093ca60fd/en/flying-titles.shader",
+          "url": "https://raw.githubusercontent.com/hjmeneses/schnusky-kr36/266d92d12cc7fceb9f3f4085876d03a0c2e873b1/en/flying-titles.shader",
           "size": 33490,
           "sha256": "f1f285d0932b12862ec6e5641c5197f842607269cacfe13b7c28be9d70ed2cdd"
         },
         {
           "path": "en/intro-control.lua",
-          "url": "https://raw.githubusercontent.com/hjmeneses/schnusky-kr36/4b89d16d417bdc91c7a45f97b3c8864093ca60fd/en/intro-control.lua",
+          "url": "https://raw.githubusercontent.com/hjmeneses/schnusky-kr36/266d92d12cc7fceb9f3f4085876d03a0c2e873b1/en/intro-control.lua",
           "size": 6893,
           "sha256": "104c84bf7e884b0887f5904fcb23db2a9b5bbbc76fc277243d027b04096fb3ae"
         },
         {
           "path": "intro-control.lua",
-          "url": "https://raw.githubusercontent.com/hjmeneses/schnusky-kr36/4b89d16d417bdc91c7a45f97b3c8864093ca60fd/intro-control.lua",
+          "url": "https://raw.githubusercontent.com/hjmeneses/schnusky-kr36/266d92d12cc7fceb9f3f4085876d03a0c2e873b1/intro-control.lua",
           "size": 7034,
           "sha256": "a600176ac844a1c2f86a44cf6fe85c1d4ff1aa1479e8c8d23c680e35107a330d"
         },
         {
           "path": "titulos-voladores-hueca.shader",
-          "url": "https://raw.githubusercontent.com/hjmeneses/schnusky-kr36/4b89d16d417bdc91c7a45f97b3c8864093ca60fd/titulos-voladores-hueca.shader",
+          "url": "https://raw.githubusercontent.com/hjmeneses/schnusky-kr36/266d92d12cc7fceb9f3f4085876d03a0c2e873b1/titulos-voladores-hueca.shader",
           "size": 18916,
           "sha256": "bf9a0bc73d067cd64d3f260bcb59aaa186eacf42985d0c4146ff47e04df5b41b"
         },
         {
           "path": "titulos-voladores-r4.shader",
-          "url": "https://raw.githubusercontent.com/hjmeneses/schnusky-kr36/4b89d16d417bdc91c7a45f97b3c8864093ca60fd/titulos-voladores-r4.shader",
+          "url": "https://raw.githubusercontent.com/hjmeneses/schnusky-kr36/266d92d12cc7fceb9f3f4085876d03a0c2e873b1/titulos-voladores-r4.shader",
           "size": 18713,
           "sha256": "5987e9d62334838ce018d226307193eea5c9cbfa9118e897510d5247524e9b43"
         },
         {
           "path": "titulos-voladores.shader",
-          "url": "https://raw.githubusercontent.com/hjmeneses/schnusky-kr36/4b89d16d417bdc91c7a45f97b3c8864093ca60fd/titulos-voladores.shader",
+          "url": "https://raw.githubusercontent.com/hjmeneses/schnusky-kr36/266d92d12cc7fceb9f3f4085876d03a0c2e873b1/titulos-voladores.shader",
           "size": 34407,
           "sha256": "49baafd954a40d279a88240187e1514b08a46b983582aff15094239080604b7f"
         }
