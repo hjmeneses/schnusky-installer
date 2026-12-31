@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-30T22:17:57Z",
+  "generated": "2026-12-31T00:07:38Z",
   "items": [
     {
       "id": "schnusky-fx",
@@ -383,14 +383,14 @@
         "en": "A dock to turn on, play and adjust your effects."
       },
       "repo": "hjmeneses/shader-dock",
-      "version": "0.6.1",
+      "version": "0.6.2",
       "date": "2026-12-30",
-      "page": "https://github.com/hjmeneses/shader-dock/releases/tag/0.6.1",
+      "page": "https://github.com/hjmeneses/shader-dock/releases/tag/0.6.2",
       "minObs": "33.0.2",
       "zip": {
-        "url": "https://github.com/hjmeneses/shader-dock/releases/download/0.6.1/shader-dock-0.6.1-windows-x64.zip",
-        "size": 1761669,
-        "sha256": "c720300832bbf3867733e09694d530ddd2c7676e01bd9eb69e15898d1970ade2"
+        "url": "https://github.com/hjmeneses/shader-dock/releases/download/0.6.2/shader-dock-0.6.2-windows-x64.zip",
+        "size": 1763733,
+        "sha256": "b08569c861cdf00d04912d55562b3a60c6f74ef1e1e770fb4aa73c58e079c436"
       }
     },
     {
@@ -429,14 +429,14 @@
         "en": "Soundboard with per-sound volume and triggers. Based on cg2121's."
       },
       "repo": "hjmeneses/obs-soundboard",
-      "version": "2.1.0",
-      "date": "2026-12-28",
-      "page": "https://github.com/hjmeneses/obs-soundboard/releases/tag/2.1.0",
+      "version": "2.1.1",
+      "date": "2026-12-30",
+      "page": "https://github.com/hjmeneses/obs-soundboard/releases/tag/2.1.1",
       "minObs": "33.0.2",
       "zip": {
-        "url": "https://github.com/hjmeneses/obs-soundboard/releases/download/2.1.0/obs-soundboard-2.1.0-windows-x64.zip",
-        "size": 1441726,
-        "sha256": "a653b4156d7f790ac211abd5fccef2313deef3908015b6c24347ac352272acb1"
+        "url": "https://github.com/hjmeneses/obs-soundboard/releases/download/2.1.1/obs-soundboard-2.1.1-windows-x64.zip",
+        "size": 1427227,
+        "sha256": "434ba82109248422668e1c0b4d2853424ec31746d7001f197d7e2c6a5caedd19"
       }
     },
     {
