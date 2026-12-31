@@ -197,6 +197,20 @@
       "repo": "hjmeneses/schnusky-animated-image"
     },
     {
+      "id": "schnusky-3d-model",
+      "kind": "plugin",
+      "group": "sources",
+      "name": {
+        "es": "Modelo 3D",
+        "en": "3D Model"
+      },
+      "about": {
+        "es": "Un globo terráqueo o tu modelo .glb, que gira y se acerca al cambiar de escena.",
+        "en": "A globe, or your own .glb model, that spins and zooms as you switch scenes."
+      },
+      "repo": "hjmeneses/schnusky-3d-model"
+    },
+    {
       "id": "schnusky-natural-pitch",
       "kind": "plugin",
       "group": "voice",

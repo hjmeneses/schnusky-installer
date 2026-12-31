@@ -226,7 +226,7 @@ mod tests {
     fn embedded_index_is_valid() {
         let index = embedded();
         let plugins = index.items.iter().filter(|i| i.is_plugin()).count();
-        assert_eq!((plugins, index.items.len()), (21, 26));
+        assert_eq!((plugins, index.items.len()), (22, 27));
     }
 
     #[test]
