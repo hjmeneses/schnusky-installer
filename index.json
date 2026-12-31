@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-31T00:07:38Z",
+  "generated": "2026-12-31T15:04:28Z",
   "items": [
     {
       "id": "schnusky-fx",
@@ -322,6 +322,29 @@
         "url": "https://github.com/hjmeneses/schnusky-animated-image/releases/download/0.1.1/schnusky-animated-image-0.1.1-windows-x64.zip",
         "size": 675826,
         "sha256": "51fb067842f42bb6de844b8e33e48903495f85cec6244416d5278b8b1be457db"
+      }
+    },
+    {
+      "id": "schnusky-3d-model",
+      "kind": "plugin",
+      "group": "sources",
+      "name": {
+        "es": "Modelo 3D",
+        "en": "3D Model"
+      },
+      "about": {
+        "es": "Un globo terráqueo o tu modelo .glb, que gira y se acerca al cambiar de escena.",
+        "en": "A globe, or your own .glb model, that spins and zooms as you switch scenes."
+      },
+      "repo": "hjmeneses/schnusky-3d-model",
+      "version": "0.1.0",
+      "date": "2026-12-31",
+      "page": "https://github.com/hjmeneses/schnusky-3d-model/releases/tag/0.1.0",
+      "minObs": "33.0.2",
+      "zip": {
+        "url": "https://github.com/hjmeneses/schnusky-3d-model/releases/download/0.1.0/schnusky-3d-model-0.1.0-windows-x64.zip",
+        "size": 2147731,
+        "sha256": "ebdd2154345cd6050bdb773977a16e597189e23813507aa30e78ae773377315b"
       }
     },
     {
