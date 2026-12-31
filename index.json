@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-31T15:04:28Z",
+  "generated": "2026-12-31T16:13:32Z",
   "items": [
     {
       "id": "schnusky-fx",
@@ -475,14 +475,14 @@
         "en": "Switches the device of your audio and video sources from a dock. Based on Exeldro's."
       },
       "repo": "hjmeneses/obs-device-switcher",
-      "version": "0.2.2",
-      "date": "2026-12-28",
-      "page": "https://github.com/hjmeneses/obs-device-switcher/releases/tag/0.2.2",
+      "version": "0.2.3",
+      "date": "2026-12-31",
+      "page": "https://github.com/hjmeneses/obs-device-switcher/releases/tag/0.2.3",
       "minObs": "33.0.2",
       "zip": {
-        "url": "https://github.com/hjmeneses/obs-device-switcher/releases/download/0.2.2/device-switcher-0.2.2-windows-x64.zip",
-        "size": 872356,
-        "sha256": "a88b1525d3daeb729cbb9dc8be1be54f6a2e57fb2986a764b06f0bb30d5a3e7a"
+        "url": "https://github.com/hjmeneses/obs-device-switcher/releases/download/0.2.3/device-switcher-0.2.3-windows-x64.zip",
+        "size": 872006,
+        "sha256": "bcd4e3d9321eff439d3170b808abe140132583e2229b6d483cbb35ab59ab306f"
       }
     },
     {
