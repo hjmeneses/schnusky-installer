@@ -20,7 +20,13 @@ Un `.exe` de 7 MB para instalar, actualizar y quitar los plugins y shaders Schnu
 
 Necesitas Windows 10 u 11 de 64 bits y OBS 33.0.2 o más nuevo. No se instala: ábrelo y listo.
 
-Windows mostrará «Windows protegió su PC», porque el programa todavía no tiene firma digital. Para abrirlo: **Más información → Ejecutar de todas formas**. Si quieres comprobar que lo compiló este repo, con GitHub CLI:
+También está en winget. Después de instalarlo, abre otra terminal y escribe `schnusky-installer`:
+
+```
+winget install hjmeneses.SchnuskyInstaller
+```
+
+Si bajas el `.exe`, Windows mostrará «Windows protegió su PC», porque el programa todavía no tiene firma digital. Para abrirlo: **Más información → Ejecutar de todas formas**. Si quieres comprobar que lo compiló este repo, con GitHub CLI:
 
 ```
 gh attestation verify schnusky-installer.exe -R hjmeneses/schnusky-installer
@@ -67,7 +73,13 @@ A 7 MB `.exe` to install, update and remove the Schnusky plugins and shaders for
 
 You need 64-bit Windows 10 or 11 and OBS 33.0.2 or newer. There is nothing to install: just open it.
 
-Windows will show "Windows protected your PC" because the program is not digitally signed yet. To open it: **More info → Run anyway**. The `gh attestation verify` command above shows that this repo built it.
+It is also on winget. After installing it, open a new terminal and type `schnusky-installer`:
+
+```
+winget install hjmeneses.SchnuskyInstaller
+```
+
+If you download the `.exe`, Windows will show "Windows protected your PC" because the program is not digitally signed yet. To open it: **More info → Run anyway**. The `gh attestation verify` command above shows that this repo built it.
 
 The design and what comes next are in [SPEC.md](SPEC.md) (Spanish).
 
